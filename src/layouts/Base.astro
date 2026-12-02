@@ -202,13 +202,14 @@ const absolute = (path: string): string => new URL(path, site).href;
   }
 
   /*
-   * On a wide screen the dice sits beside the content, as in the design. On a narrow one the
-   * content is full width, so the page leaves room for the dice above it. Only needed when the
-   * dice is pinned over the content; the hero one is in the flow and makes its own room.
+   * On a wide screen the dice sits beside the content, as in the design, fixed over the nav
+   * row. On a narrow one the content is full width, so the dice takes a row of its own between
+   * the nav and the content, and sticks to the top from there (Dice.astro). The hero one is in
+   * the flow of the holding page and makes its own room.
    */
   @media (width < 48rem) {
-    .dice-nav .main {
-      padding-top: calc(var(--size-dice-height) + var(--space-1));
+    .dice-nav {
+      grid-template-rows: auto auto 1fr auto;
     }
   }
 

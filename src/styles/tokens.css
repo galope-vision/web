@@ -66,8 +66,13 @@
 
   /* Sizes taken from the design */
   --size-header-height: 28px;
-  --size-dice-width: 91px;
-  --size-dice-height: 96px;
+  /*
+   * The nav's dice: 75 % of the design's 91 × 96, asked for at the meeting of 2026-12-02 now
+   * that it stays on screen. The holding page keeps the design's size, twice over.
+   */
+  --size-dice-width: 68px;
+  --size-dice-height: 72px;
+  --size-dice-hero-width: 182px;
   --size-dice-top: 15px;
   /*
    * The dice's animation frames are square and wider than the dice at rest, to leave it room to
