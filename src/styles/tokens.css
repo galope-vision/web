@@ -18,6 +18,13 @@
   --color-placeholder: #786e5b;
   --opacity-placeholder: 0.7;
   /*
+   * The covers on the projects list rest at half opacity and come up to full while pointed at
+   * or focused (meeting of 2026-12-02). Only there: every other photograph is at full opacity.
+   */
+  --opacity-cover: 0.5;
+  /* What the other images drop to while one is being pointed at (docs/spec.md § 8). */
+  --opacity-collage-dimmed: 0.6;
+  /*
    * The page background warms from black to red as the page scrolls (Backdrop.astro): how much
    * of the brand red reaches the bottom edge once the page is scrolled to the end. Kept low so
    * the red is a glow behind the work, never a second colour competing with it.

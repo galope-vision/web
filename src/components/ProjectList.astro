@@ -7,8 +7,9 @@
  * keyboard, turns it red and underlined and fades that project's collage in over the general
  * one in 200 ms.
  *
- * The general collage is the covers of every project; each project's own collage is the same
- * one its page shows, from the same seed.
+ * The general collage is the covers of every project, at half opacity until one is pointed at
+ * or focused; each project's own collage is the same one its page shows, from the same seed,
+ * and at full opacity: it is what the row is showing off.
  *
  * **Why the per-project collages sit in `<template>`.** There is one per project, each with up
  * to eight images. With the catalogue in docs/spec.md § 6.4 that is about eighty images on a
@@ -47,7 +48,7 @@ const generalSeed = projects.map(({ slug }) => slug).join('-');
 
 <div class="stage">
   <div class="collages">
-    <Collage items={covers} seed={generalSeed} priority />
+    <Collage items={covers} seed={generalSeed} priority covers />
     {projects.map((project) => (
       <div class="swap" data-slug={project.slug}>
         <template>
@@ -95,7 +96,17 @@ const generalSeed = projects.map(({ slug }) => slug).join('-');
       const swap = swaps.get(slug);
       const template = swap?.querySelector('template');
       if (swap && template) {
-        swap.append(template.content.cloneNode(true));
+        const collage = template.content.cloneNode(true) as DocumentFragment;
+        /*
+         * The swap's own fade is this collage's entrance. Its images carry `data-enter` like
+         * any collage's, which keeps them at opacity 0 until src/scripts/motion.ts brings them
+         * in — but motion.ts only looks for them on load, long before this clone exists, so
+         * without this they stayed invisible and the row showed nothing.
+         */
+        for (const element of collage.querySelectorAll('[data-enter]')) {
+          element.setAttribute('data-entered', '');
+        }
+        swap.append(collage);
         template.remove();
       }
       for (const [key, element] of swaps) element.classList.toggle('is-visible', key === slug);
