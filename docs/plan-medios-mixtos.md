@@ -208,17 +208,17 @@ qué hace el CMS con elementos viejos que no tienen `type`.
 - Guía para Galope (`docs/guia-carga.md`): exportar desde Premiere/Resolve en H.264, 720 px
   del lado largo (1080 como mucho), 3–10 s, sin pista de audio, CRF ~26–28 / ~2–4 Mbps. Si
   solo tienen un GIF, convertirlo con HandBrake o con `ffmpeg -i in.gif -movflags +faststart
-  -pix_fmt yuv420p -an out.mp4`.
+-pix_fmt yuv420p -an out.mp4`.
 
 ### 4.3 Límites
 
-| Dónde | Límite | Consecuencia |
-|---|---|---|
-| Cloudflare Pages (previews) | 25 MiB por archivo | Un archivo más grande rompe el deploy del preview |
-| GitHub | 50 MB avisa, 100 MB rechaza; sin LFS desde el CMS | Un video largo ni siquiera se puede guardar |
-| Repo | Hoy `src/content/proyectos` pesa 78 MB | Cada loop queda en la historia de git para siempre, aunque después se borre |
-| DonWeb | Cuota de disco del plan (a confirmar) y subida por FTPS | El deploy es incremental: un loop se sube una vez |
-| CMS | `max_file_size` por campo | Lo frena antes de subir, con un mensaje |
+| Dónde                       | Límite                                                  | Consecuencia                                                                |
+| --------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Cloudflare Pages (previews) | 25 MiB por archivo                                      | Un archivo más grande rompe el deploy del preview                           |
+| GitHub                      | 50 MB avisa, 100 MB rechaza; sin LFS desde el CMS       | Un video largo ni siquiera se puede guardar                                 |
+| Repo                        | Hoy `src/content/proyectos` pesa 78 MB                  | Cada loop queda en la historia de git para siempre, aunque después se borre |
+| DonWeb                      | Cuota de disco del plan (a confirmar) y subida por FTPS | El deploy es incremental: un loop se sube una vez                           |
+| CMS                         | `max_file_size` por campo                               | Lo frena antes de subir, con un mensaje                                     |
 
 Propuesta: **8 MB por loop**, en el CMS y en el build. Con 8 MB entra holgado cualquier loop
 razonable y queda lejos del límite de Cloudflare. Los videos largos (videoclips, documentales)
@@ -374,29 +374,29 @@ su PR fallaría en el CI (nunca llega a producción, pero Galope vería un error
 
 ## 10. Riesgos
 
-| Riesgo | Cómo lo bajo |
-|---|---|
-| Sveltia no traduce bien campos dentro de `types` con `multiple_files` | Paso 0: probarlo en un borrador real antes de tocar código |
-| El CMS no muestra bien elementos sin `type` | La migración agrega `type` a todo |
-| Sintaxis exacta de `max_file_size` por campo no confirmada | Paso 0; si falla, el límite queda solo en el build |
-| Loops pesados: repo que crece para siempre, Lighthouse en mobile | 8 MB por archivo, `preload="none"`, tope en el collage, guía de exportación |
-| Choque con la sesión que hoy toca `Collage.astro`, `ProjectList` y `global.css` (protección de imágenes) | Los pasos 3–4 van después de que eso se mergee |
-| El video principal en «Menos info» tapa el título | Se resuelve con capturas en el PR del paso 1 |
-| Cambios en las páginas de la spec (§ 5.3, § 6.1) | Se actualizan en el mismo PR que cada paso, más `CLAUDE.md` |
-| Dependencia de la miniatura de YouTube (`i.ytimg.com`) | Si falla, la fachada muestra el color de placeholder y el botón sigue funcionando |
+| Riesgo                                                                                                   | Cómo lo bajo                                                                      |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Sveltia no traduce bien campos dentro de `types` con `multiple_files`                                    | Paso 0: probarlo en un borrador real antes de tocar código                        |
+| El CMS no muestra bien elementos sin `type`                                                              | La migración agrega `type` a todo                                                 |
+| Sintaxis exacta de `max_file_size` por campo no confirmada                                               | Paso 0; si falla, el límite queda solo en el build                                |
+| Loops pesados: repo que crece para siempre, Lighthouse en mobile                                         | 8 MB por archivo, `preload="none"`, tope en el collage, guía de exportación       |
+| Choque con la sesión que hoy toca `Collage.astro`, `ProjectList` y `global.css` (protección de imágenes) | Los pasos 3–4 van después de que eso se mergee                                    |
+| El video principal en «Menos info» tapa el título                                                        | Se resuelve con capturas en el PR del paso 1                                      |
+| Cambios en las páginas de la spec (§ 5.3, § 6.1)                                                         | Se actualizan en el mismo PR que cada paso, más `CLAUDE.md`                       |
+| Dependencia de la miniatura de YouTube (`i.ytimg.com`)                                                   | Si falla, la fachada muestra el color de placeholder y el botón sigue funcionando |
 
 ## 11. Pasos y estimación
 
 Cada paso es un PR chico (< ~400 líneas), en este orden. El paso 1 ya resuelve lo más
 importante del 111 y no depende del resto.
 
-| # | Paso | PR | Estimación |
-|---|---|---|---|
-| 0 | Prueba en el CMS: `types` + i18n `multiple_files` + `max_file_size` por campo, en un borrador de prueba (sin mergear) | — | 0,5 día |
-| 1 | `featuredVideo` (Zod + CMS + EN) y componente de fachada; arriba del collage | `feat(project): show a main video above the collage` | 1 día |
-| 2 | Galería con tipos Foto/Video, `part` con `videos`, migración de los 13 proyectos, fachada en la sección Vídeos, fuera `videos` | `feat(content): mix photos and videos in the gallery` | 1,5 días |
-| 3 | Tipo Loop: archivo + poster, resolución de la URL, componente con pausa/reduced motion, en secciones y visor; límites de tamaño, `.htaccess` | `feat(project): add short muted loops to the gallery` | 1,5 días |
-| 4 | Loops en el collage (en pantalla → play, fuera → pausa) | `feat(collage): play loops in the collage` | 1 día |
-| 5 | Guía de carga, spec, `CLAUDE.md`, ADR (por qué MP4 y no GIF) y carga del 111 con Galope; Lighthouse en el preview | `docs: ...` / `content: ...` | 0,5 día |
+| #   | Paso                                                                                                                                         | PR                                                    | Estimación |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------- |
+| 0   | Prueba en el CMS: `types` + i18n `multiple_files` + `max_file_size` por campo, en un borrador de prueba (sin mergear)                        | —                                                     | 0,5 día    |
+| 1   | `featuredVideo` (Zod + CMS + EN) y componente de fachada; arriba del collage                                                                 | `feat(project): show a main video above the collage`  | 1 día      |
+| 2   | Galería con tipos Foto/Video, `part` con `videos`, migración de los 13 proyectos, fachada en la sección Vídeos, fuera `videos`               | `feat(content): mix photos and videos in the gallery` | 1,5 días   |
+| 3   | Tipo Loop: archivo + poster, resolución de la URL, componente con pausa/reduced motion, en secciones y visor; límites de tamaño, `.htaccess` | `feat(project): add short muted loops to the gallery` | 1,5 días   |
+| 4   | Loops en el collage (en pantalla → play, fuera → pausa)                                                                                      | `feat(collage): play loops in the collage`            | 1 día      |
+| 5   | Guía de carga, spec, `CLAUDE.md`, ADR (por qué MP4 y no GIF) y carga del 111 con Galope; Lighthouse en el preview                            | `docs: ...` / `content: ...`                          | 0,5 día    |
 
 **Total: ~6 días** de trabajo, más lo que tarde Galope en mandar loops y elegir el video.
