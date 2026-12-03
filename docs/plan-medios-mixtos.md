@@ -24,21 +24,25 @@ Hoy (`src/content.config.ts`, `public/admin/config.yml`):
 ## 2. Propuesta en una línea
 
 1. Un campo nuevo, **«Video principal»**, que se muestra arriba de todo en la página del
-   proyecto, como fachada (miniatura + botón de play) que carga el reproductor recién al hacer
-   clic.
+   proyecto. Acepta **un link o un código para embeber** (el `<iframe>` que da YouTube, Vimeo,
+   etc.). Si es de una plataforma que sabemos embeber, se ve como fachada (miniatura + botón de
+   play) que carga el reproductor recién al hacer clic; si no, como una miniatura que lleva al
+   video en otra pestaña (§ 6).
 2. La galería pasa a ser **una sola lista con tres tipos de elemento** — **Foto**, **Loop**
    (MP4/WebM corto, sin sonido) y **Video** (YouTube/Vimeo) — en el orden que elige el editor,
    con las listas de tipos variables de Sveltia (`types`).
 3. Cada elemento lleva su **sección** (`part: fotos | videos | proceso`), con un valor por
    defecto según el tipo. Así se mantienen las tres «Partes del proyecto» de la spec (§ 5.3) y,
    al mismo tiempo, se puede meter un loop o un video entre las fotos si Galope quiere mezclar.
-4. **GIF: no**. Los loops se suben como MP4 (o WebM). Galope exporta video todos los días; para
-   ellos es más fácil que un GIF y pesa 5 a 10 veces menos.
+4. **GIF: sí**, como una Foto más (sin campo nuevo para el editor). Astro lo publica como
+   **WebP animado**, más liviano que el GIF, y el sitio le saca el primer cuadro para pausarlo y
+   para movimiento reducido (§ 4). Con un tope de tamaño. Para loops largos o en alta, la guía
+   recomienda MP4 (tipo Loop), que pesa 5 a 10 veces menos, pero no es obligatorio.
 5. El campo `videos` desaparece: sus URLs se migran a la galería como elementos de tipo Video.
 
 La propuesta de partida del pedido se mantiene casi entera; los cambios son el `part` común a
-los tres tipos (en vez de una sección Vídeos aparte), la fachada también en la sección Vídeos y
-el «no» a los GIF.
+los tres tipos (en vez de una sección Vídeos aparte), la fachada también en la sección Vídeos,
+el GIF dentro de Foto y el video principal que acepta cualquier link o código de embebido.
 
 ## 3. Modelo de contenido
 
@@ -53,14 +57,14 @@ export const GALLERY_PARTS = ['fotos', 'videos', 'proceso'] as const; // hoy: fo
 // src/content.config.ts
 const LOOP_FILE = /\.(mp4|webm)$/i;
 
-/** A GIF would be shipped as an animated WebP many times heavier than the same loop in MP4. */
+/** Posters and thumbnails must be still: a GIF there would be a moving "still" frame. */
 const still = (image: ImageFn) =>
-  image().refine((img) => img.format !== 'gif', 'GIFs go in as a Loop (MP4), see guia-carga.md');
+  image().refine((img) => img.format !== 'gif', 'A poster cannot be a GIF');
 
 const fotoItem = (image: ImageFn) =>
   z.object({
     type: z.literal('foto'),
-    image: still(image),
+    image: image(), // JPEG, PNG, WebP, AVIF… or an animated GIF (§ 4)
     part: z.enum(GALLERY_PARTS).default('fotos'),
     focus: z.enum(FOCUS).default('center'),
     alt: text,
@@ -89,7 +93,18 @@ const videoItem = (image: ImageFn) =>
 
 // in proyectos.schema
 featuredVideo: z
-  .object({ url: videoUrl, title: text.optional(), poster: still(image).optional() })
+  .object({
+    // A URL, or the embed code a platform gives (`<iframe src="…">`): `toVideoSource` takes the
+    // `src` out of the code and returns { kind: 'embed', provider, src } for a platform we know
+    // how to embed, or { kind: 'link', url } for any other https URL (§ 6).
+    source: z.string().trim().transform(toVideoSource),
+    title: text.optional(),
+    poster: still(image).optional(),
+  })
+  .superRefine(({ source, poster }, ctx) => {
+    // A plain link has no player and no thumbnail of its own: it needs a poster to show.
+    if (source.kind === 'link' && !poster) ctx.addIssue({ code: 'custom', path: ['poster'], message: '…' });
+  })
   .optional(),
 gallery: z
   .array(z.discriminatedUnion('type', [fotoItem(image), loopItem(image), videoItem(image)]))
@@ -101,7 +116,8 @@ Además, en el build (no en Zod, porque Zod no ve el disco):
 
 - El archivo de cada loop tiene que existir al lado del `index.md`; si no, el build falla con
   el nombre del proyecto y del archivo.
-- Ningún loop puede pasar de **8 MB** (ver § 4.3). El build falla si pasa.
+- Ningún loop puede pasar de **8 MB** ni ningún GIF de **10 MB** (ver § 4.3). El build falla
+  si pasa.
 
 El esquema inglés (`proyectosEn`) suma `title` del video principal y de los videos, y sigue
 emparejando los elementos de la galería **por posición**, como hoy:
@@ -123,13 +139,21 @@ gallery: z.array(z.looseObject({ alt: text.optional(), title: text.optional() })
   i18n: duplicate
   hint: Se muestra arriba de todo en la página del proyecto. Si está, no se repite más abajo.
   fields:
-    - { name: url, label: Link de YouTube o Vimeo, widget: string, type: url, pattern: [...] }
+    - name: source
+      label: Link o código para embeber
+      widget: text # multi-line: an <iframe> code is long
+      hint: >-
+        Pegá el link del video o el código para insertar que da la plataforma (en YouTube:
+        Compartir → Insertar). Si la plataforma no se puede embeber, el video se abre en otra
+        pestaña.
     - { name: title, label: Título, widget: string, required: false, i18n: true }
     - name: poster
       label: Miniatura
       widget: image
       required: false
-      hint: Obligatoria para Vimeo. Para YouTube se usa la miniatura del video si la dejás vacía.
+      hint: >-
+        Para YouTube se usa la del video si la dejás vacía. Para cualquier otra plataforma es
+        obligatoria.
 
 - name: gallery
   label: Galería
@@ -143,13 +167,17 @@ gallery: z.array(z.looseObject({ alt: text.optional(), title: text.optional() })
       label: Foto
       summary: 'Foto · {{fields.alt}}'
       fields:
-        - { name: image, label: Imagen, widget: image }
+        - name: image
+          label: Imagen o GIF
+          widget: image
+          hint: Puede ser un GIF animado (hasta 10 MB). Para algo más largo, usá un Loop.
+          # max_file_size: 10 MB, through `media_libraries` on this field (syntax to verify, § 10)
         - { name: part, label: Sección, widget: select, default: fotos, options: [...] }
         - { name: focus, label: Recorte, widget: select, default: center, options: [...] }
         - { name: alt, label: Texto alternativo, widget: string, i18n: true }
     - name: loop
       label: Loop (video corto, sin sonido)
-      description: Un MP4 de pocos segundos que se repite solo. En vez de un GIF.
+      description: Un MP4 de pocos segundos que se repite solo. Pesa mucho menos que un GIF.
       summary: 'Loop · {{fields.alt}}'
       fields:
         - name: video
@@ -189,26 +217,39 @@ qué hace el CMS con elementos viejos que no tienen `type`.
 
 ## 4. GIF, loops y peso
 
-### 4.1 Qué pasa hoy con un GIF
+### 4.1 Qué pasa con un GIF (probado con sharp 0.35.5, el que usa Astro)
 
-- Sveltia lo sube sin tocarlo.
+- Sveltia lo sube sin tocarlo: sus transformaciones no convierten ni achican GIF animados.
 - Astro lo acepta (`image()` incluye `gif`) y su servicio sharp lo abre con `pages: -1`, o sea
-  **con todos los cuadros**: cada tamaño del `srcset` sale como **WebP animado**. En el collage
-  y el visor eso son 2–4 WebP animados por GIF, más tiempo de build.
-- Un WebP animado pesa menos que el GIF, pero todavía varias veces más que el mismo loop en
-  MP4 H.264. Un GIF de 5 s a 720 px suele andar entre 10 y 30 MB; el MP4 equivalente, entre
-  1 y 3 MB.
+  **con todos los cuadros**. Con la salida por defecto (WebP) cada tamaño del `srcset` sale como
+  **WebP animado**, con todos sus cuadros y más liviano que el GIF. Esto ya funciona hoy sin
+  tocar nada.
+- **Trampa:** si se le pide JPEG o PNG, sharp devuelve **una tira vertical con todos los
+  cuadros apilados** (un GIF de 3 cuadros de 200 × 100 sale de 100 × 150 al achicarlo a 100 de
+  ancho). Ningún componente fuerza JPEG/PNG hoy, pero un GIF como `cover` o como imagen para
+  compartir quedaría así: por eso `cover`, las miniaturas y los posters siguen sin aceptar GIF.
+- El primer cuadro solo se obtiene pidiéndoselo a sharp directamente (`pages: 1`), que la API de
+  imágenes de Astro no deja.
+- Aun en WebP, un GIF largo pesa varias veces más que el mismo loop en MP4 H.264. Un GIF de 5 s
+  a 720 px suele andar entre 10 y 30 MB; el MP4 equivalente, entre 1 y 3 MB.
 
 ### 4.2 Recomendación
 
-- **Tipo Loop = MP4 (H.264) o WebM, sin audio**, mostrado con
-  `<video autoplay muted loop playsinline preload="none" poster="…">`.
-- **Foto rechaza GIF** en el esquema, con un mensaje que manda a la guía. Así nadie sube un GIF
-  de 20 MB «sin querer».
-- Guía para Galope (`docs/guia-carga.md`): exportar desde Premiere/Resolve en H.264, 720 px
-  del lado largo (1080 como mucho), 3–10 s, sin pista de audio, CRF ~26–28 / ~2–4 Mbps. Si
-  solo tienen un GIF, convertirlo con HandBrake o con `ffmpeg -i in.gif -movflags +faststart
--pix_fmt yuv420p -an out.mp4`.
+- **Foto acepta GIF**, hasta 10 MB. En el collage y las secciones se usa el WebP animado de
+  Astro, en **un solo ancho** (no 2–4), para no multiplicar peso ni tiempo de build. El visor
+  lo abre igual que a una foto.
+- **Pausa y movimiento reducido:** el GIF no se puede pausar. En el build, un paso chico saca el
+  primer cuadro con sharp (`pages: 1`) y lo guarda como imagen fija; el botón de pausa y
+  `prefers-reduced-motion` cambian el GIF por ese cuadro. Usar sharp directamente pide
+  declararlo en `package.json`: **ya está instalado** porque Astro lo trae, así que no suma
+  peso, pero `CLAUDE.md` pide preguntar antes (decisión 6, § 8). Sin eso, la alternativa es un
+  campo «Imagen fija» opcional en Foto, que el editor tendría que cargar a mano.
+- **Tipo Loop = MP4 (H.264) o WebM, sin audio**, para lo que sea más largo o en alta, mostrado
+  con `<video autoplay muted loop playsinline preload="none" poster="…">`.
+- Guía para Galope (`docs/guia-carga.md`): un GIF chico va directo como Foto. Si pasa de 10 MB,
+  exportarlo como MP4 desde Premiere/Resolve: H.264, 720 px del lado largo (1080 como mucho),
+  3–10 s, sin pista de audio, CRF ~26–28 / ~2–4 Mbps (o convertir el GIF con HandBrake o
+  `ffmpeg -i in.gif -movflags +faststart -pix_fmt yuv420p -an out.mp4`).
 
 ### 4.3 Límites
 
@@ -220,8 +261,8 @@ qué hace el CMS con elementos viejos que no tienen `type`.
 | DonWeb                      | Cuota de disco del plan (a confirmar) y subida por FTPS | El deploy es incremental: un loop se sube una vez                           |
 | CMS                         | `max_file_size` por campo                               | Lo frena antes de subir, con un mensaje                                     |
 
-Propuesta: **8 MB por loop**, en el CMS y en el build. Con 8 MB entra holgado cualquier loop
-razonable y queda lejos del límite de Cloudflare. Los videos largos (videoclips, documentales)
+Propuesta: **8 MB por loop y 10 MB por GIF**, en el CMS y en el build. Con eso entra holgado
+cualquier loop razonable y queda lejos del límite de Cloudflare. Los videos largos (videoclips, documentales)
 siguen en YouTube/Vimeo, nunca en el repo.
 
 Apache sirve MP4 con soporte de rangos (`Range`), que Safari necesita. En `public/.htaccess`
@@ -276,19 +317,40 @@ captura para Caro; no cambia el modelo.
 
 ## 6. Cada pieza
 
-**Video principal.** Fachada: un `<button>` con la miniatura y un ▶; al hacer clic se reemplaza
-por el iframe (`youtube-nocookie.com` / Vimeo `dnt=1`, como hoy) con `autoplay=1`. La miniatura:
+**Video principal.** El editor pega lo que tenga: un link o el código para insertar. En el build,
+`toVideoSource` decide:
+
+| Lo que se pega                                                             | Qué se ve                                                                                     |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Link o código de **YouTube** o **Vimeo** (también `youtube.com/embed/…`)   | Fachada: miniatura + ▶; al clic, el iframe (`youtube-nocookie.com` / Vimeo `dnt=1`, como hoy) |
+| Código o link de otra plataforma **de la lista** (las que use Galope, § 8) | Igual, con el `src` de esa plataforma, siempre que tenga una URL de embebido estable          |
+| Cualquier otro link `https` (Instagram, Drive, la web del artista…)        | La miniatura (obligatoria) con ▶ y «Ver en <dominio> ↗», que abre el video en otra pestaña    |
+| Algo que no es un link ni un código con `src` `https`                      | El build falla con un mensaje claro (y el preview lo muestra antes de publicar)               |
+
+El código para insertar **nunca se pega tal cual en la página**: solo se usa su `src`, y solo si
+la plataforma está en la lista. Meter HTML ajeno sin filtrar abriría la puerta a scripts y a
+rastreadores que el sitio hoy no tiene (no hay banner de cookies para embebidos). Cada plataforma
+que se sume a la lista se revisa una vez (variante sin cookies, parámetros de autoplay) y queda
+en el código.
+
+La miniatura de la fachada:
 
 - `poster` si el editor subió una (optimizada por Astro, con `fetchpriority="high"`: pasa a ser
   el LCP de la página en lugar de la foto más grande del collage).
-- Si no, para YouTube, `https://i.ytimg.com/vi/<id>/hqdefault.jpg` (sin cookies). Para Vimeo
-  no hay miniatura sin pedirla a su API en el build, así que **Vimeo pide `poster`**; sin
-  poster, cae al iframe lazy de hoy.
+- Si no, para YouTube, `https://i.ytimg.com/vi/<id>/hqdefault.jpg` (sin cookies). Para Vimeo y
+  las demás no hay miniatura sin pedirla a su API en el build, así que **piden `poster`**; un
+  Vimeo sin poster cae al iframe lazy de hoy.
 - Sin JS: el botón es un link al video. Con JS: el iframe. El nombre accesible es «Reproducir:
-  <título>».
+  <título>» (o «Ver en <dominio>» cuando es un link).
 - No se repite en la sección Vídeos aunque también esté en la galería (se saltea por URL).
 
-**Collage.** Entran fotos y loops, en orden, hasta 8 (`MAX_IMAGES`). Los videos de YouTube/Vimeo
+**Un MP4 propio como video principal** (sin YouTube ni nada): posible solo para piezas cortas,
+porque el límite de 25 MiB por archivo de Cloudflare Pages y los 100 MB de GitHub dejan afuera
+cualquier videoclip completo. No lo incluyo; si hace falta, es el mismo componente del Loop con
+sonido y controles.
+
+**Collage.** Entran fotos (GIF incluidos) y loops, en orden, hasta 8 (`MAX_IMAGES`). Un GIF
+usa su propia proporción, que Astro ya conoce; se recorta con `focus` como cualquier foto. Los videos de YouTube/Vimeo
 **no** entran: un iframe en el collage pesa, no se puede recortar con `focus` y pelea con el
 hover y el drift. El loop usa la proporción de su `poster` para el layout (`collage.ts` no
 cambia), muestra el poster mientras carga, se reproduce solo cuando está en pantalla (el mismo
@@ -313,7 +375,7 @@ scroll horizontal que se arregló.
 en videos. Un loop de más de 5 s que se mueve solo necesita una forma de pausarlo (WCAG 2.2.2):
 un botón chico de pausa/play en cada loop, visible con foco y hover, y siempre visible en las
 secciones. Con `prefers-reduced-motion: reduce` los loops **no** arrancan solos: se ve el poster
-con el botón de play.
+con el botón de play. Los GIF hacen lo mismo con su primer cuadro (§ 4.2).
 
 **i18n.** Se traducen `alt` de fotos y loops y `title` de videos y del video principal. URLs,
 archivos y `part` se duplican. Las claves `project.play`, `project.pause` y `project.loop`
@@ -338,9 +400,11 @@ La portada (`cover`) sigue siendo una imagen: el listado y el dado no se tocan. 
 
 Para **Galope**:
 
-1. ¿Cuál de los 9 videos del 111 es el principal? (¿un videoclip?)
-2. ¿Tienen loops del 111 (o de otros) para cargar? ¿Pueden exportarlos como MP4 cortos sin
-   sonido, en vez de GIF?
+1. ¿Cuál es el video principal del 111, y **dónde está**: uno de los 9 de YouTube, otro link, o
+   un código para embeber? ¿De qué plataformas suelen ser sus videos además de YouTube y Vimeo
+   (Instagram, TikTok, Drive…)? Con eso armo la lista de plataformas que se embeben.
+2. ¿Tienen loops o GIF del 111 (o de otros) para cargar? Los GIF chicos entran directo; para
+   los largos conviene MP4.
 3. En mobile, ¿el video principal va **arriba de todo** (antes del texto) o después de la
    descripción? Recomiendo arriba, justo debajo del título.
 4. ¿Los videos de YouTube se ven en la sección Vídeos aparte (lo que propongo por defecto) o
@@ -349,13 +413,15 @@ Para **Galope**:
 
 Para **Caro**:
 
-6. ¿Aceptamos el «no» a los GIF (Foto los rechaza)? La alternativa es aceptarlos con un tope de
-   3 MB y avisar en la guía.
-7. ¿8 MB por loop está bien? ¿Cuánto disco tiene el plan de DonWeb?
+6. ¿Declaramos `sharp` en `package.json` para sacar el primer cuadro de los GIF? Ya viene con
+   Astro (no suma peso). Sin eso, el editor carga la imagen fija a mano.
+7. ¿8 MB por loop y 10 MB por GIF están bien? ¿Cuánto disco tiene el plan de DonWeb?
 8. ¿Poster obligatorio para los loops? Sacar el primer cuadro en el build pediría `ffmpeg`
    (una dependencia nueva, y en el CI). Recomiendo obligatorio.
 9. ¿Tope de loops en el collage (p. ej. 3) por rendimiento en mobile?
 10. ¿Botón de pausa por loop, o uno general de «pausar movimiento» para todo el sitio?
+11. ¿Vale la lista cerrada de plataformas embebibles (y link para el resto), en vez de pegar el
+    código de embebido tal cual?
 
 ## 9. Migración del contenido existente
 
@@ -384,6 +450,9 @@ su PR fallaría en el CI (nunca llega a producción, pero Galope vería un error
 | El video principal en «Menos info» tapa el título                                                        | Se resuelve con capturas en el PR del paso 1                                      |
 | Cambios en las páginas de la spec (§ 5.3, § 6.1)                                                         | Se actualizan en el mismo PR que cada paso, más `CLAUDE.md`                       |
 | Dependencia de la miniatura de YouTube (`i.ytimg.com`)                                                   | Si falla, la fachada muestra el color de placeholder y el botón sigue funcionando |
+| Un GIF pasa por JPEG/PNG en algún lado y sale como tira de cuadros                                       | `cover`, miniaturas y posters no aceptan GIF; el GIF solo sale como WebP          |
+| GIF pesados en el collage del listado (`ProjectList`)                                                    | Un solo ancho, tope de 10 MB, `loading="lazy"`; se mide en el preview             |
+| Código de embebido con algo más que un iframe                                                            | Solo se lee el `src`, y solo de plataformas de la lista                           |
 
 ## 11. Pasos y estimación
 
@@ -393,10 +462,12 @@ importante del 111 y no depende del resto.
 | #   | Paso                                                                                                                                         | PR                                                    | Estimación |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------- |
 | 0   | Prueba en el CMS: `types` + i18n `multiple_files` + `max_file_size` por campo, en un borrador de prueba (sin mergear)                        | —                                                     | 0,5 día    |
-| 1   | `featuredVideo` (Zod + CMS + EN) y componente de fachada; arriba del collage                                                                 | `feat(project): show a main video above the collage`  | 1 día      |
+| 1   | `featuredVideo` (Zod + CMS + EN): link o código, lista de plataformas, fachada o link con miniatura; arriba del collage                      | `feat(project): show a main video above the collage`  | 1,5 días   |
 | 2   | Galería con tipos Foto/Video, `part` con `videos`, migración de los 13 proyectos, fachada en la sección Vídeos, fuera `videos`               | `feat(content): mix photos and videos in the gallery` | 1,5 días   |
+| 2b  | GIF en Foto: WebP animado en un ancho, primer cuadro con sharp, pausa y movimiento reducido, tope de 10 MB                                   | `feat(project): play animated GIFs in the gallery`    | 1 día      |
 | 3   | Tipo Loop: archivo + poster, resolución de la URL, componente con pausa/reduced motion, en secciones y visor; límites de tamaño, `.htaccess` | `feat(project): add short muted loops to the gallery` | 1,5 días   |
 | 4   | Loops en el collage (en pantalla → play, fuera → pausa)                                                                                      | `feat(collage): play loops in the collage`            | 1 día      |
-| 5   | Guía de carga, spec, `CLAUDE.md`, ADR (por qué MP4 y no GIF) y carga del 111 con Galope; Lighthouse en el preview                            | `docs: ...` / `content: ...`                          | 0,5 día    |
+| 5   | Guía de carga, spec, `CLAUDE.md`, ADR (GIF y MP4, y embebidos por lista) y carga del 111 con Galope; Lighthouse en el preview                | `docs: ...` / `content: ...`                          | 0,5 día    |
 
-**Total: ~6 días** de trabajo, más lo que tarde Galope en mandar loops y elegir el video.
+**Total: ~7,5 días** de trabajo, más lo que tarde Galope en mandar loops y elegir el video. Los
+pasos 2b y 3 son independientes: si Galope solo usa GIF, el 3 (Loop en MP4) puede esperar.
