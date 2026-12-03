@@ -3,28 +3,36 @@
  * The GALOPE dice, under the nav (docs/spec.md § 5.0).
  *
  * `placement` picks between its two positions:
- * - `nav` pins it under the nav row, as on every built page. There it is a link: it goes to a
- *   project picked at random out of the ones with `inDice: true`.
+ * - `nav` pins it at the top of the screen, as on every built page: over the nav row from 48rem
+ *   up, under it on a narrow screen, and in both cases it stays in sight while the page scrolls.
+ *   There it is a link: it goes to a project picked at random out of the ones with
+ *   `inDice: true`.
  * - `hero` puts it in the flow, larger, for the holding page (src/components/ComingSoon.astro).
  *   There it goes nowhere, because none of the pages it could lead to are built yet.
  *
- * The dice is the design team's own animation (Galope_Dado.gif), rendered, not rebuilt: an
- * animated WebP keeps the texture of the faces as they drew it. The files in public/img/dado/
- * are cut from the export's frames: a square centred on the dice at rest that holds every frame,
- * at 1x and 2x, WebP quality 80 (the grain of the texture, not the quality setting, is what
- * weighs). It comes in two cuts:
- * - `rueda`, for the holding page: it rolls all the time, as in the GIF.
- * - `pausa`, for the nav: the same roll after 3 s at rest on G, L and P — the "every ~6 s" of the
- *   spec. The pause is in the file itself, so no script keeps time.
- * With reduced motion a <source> swaps either of them for `quieto`, the resting frame.
+ * The dice is the design team's own animation (Galope_Dado.gif), rendered, not rebuilt, to keep
+ * the texture of the faces as they drew it. The files in public/img/dado/ are cut from the
+ * export's frames: a square centred on the dice at rest that holds every frame, at 1x and 2x,
+ * WebP quality 80 (the grain of the texture, not the quality setting, is what weighs).
  *
- * **The page loads with `quieto` and switches to the animation afterwards.** The animated files
- * weigh 0.5–1.7 MB against 4–31 KB for the still frame, and they were on every page: the dice
- * was the page's Largest Contentful Paint, or took the bandwidth the real one needed. The
- * `<img>` therefore starts on `quieto`, which is also the first frame of both cuts (the roll
- * starts and ends at rest), and the script below puts the animated `srcset` in once the page
- * has loaded and the browser is idle, decoding it first so the switch never shows a blank.
- * Without JavaScript the dice stays still, which is what reduced motion gets anyway.
+ * **The nav's dice follows the scroll** (meeting of 2026-12-02). It rolls once when the page has
+ * loaded and then rests; from there it only moves when the page scrolls, forwards when it goes
+ * down or right and backwards when it goes up or left, as if the scroll turned it. Any scroll
+ * counts — the window's, or a box's of its own (a project's panel) — so it answers a sideways
+ * scroll as much as a vertical one. The frames are `dado-scrub`: the 56 distinct frames of the
+ * export (it rests on its first four and its last two, which add nothing) on an 8-column sheet,
+ * drawn one at a time on a canvas. The roll starts and ends on the same face, so the sheet loops.
+ *
+ * **The page loads with `quieto` and the sheet comes afterwards.** The sheet weighs 128 KB at 1x
+ * and 330 KB at 2x against 3–7 KB for the still frame, and the dice is on every page: it must
+ * never be the page's Largest Contentful Paint, nor take the bandwidth the real one needs. The
+ * `<img>` starts on `quieto`, which is also the sheet's first frame, and the script below swaps
+ * it for the canvas once the page has loaded, the browser is idle and the sheet is decoded.
+ * Without JavaScript, or with reduced motion, the dice stays still on `quieto` and the sheet is
+ * never downloaded.
+ *
+ * The holding page keeps the animated WebP `rueda`, which rolls all the time, as in the GIF, and
+ * goes in the same way, after the load. With reduced motion a <source> swaps it for `quieto`.
  *
  * The draw is the visitor's, not the build's: the candidates ship in the HTML and the script
  * picks one per click, so two clicks can give two different projects. Without JavaScript the
@@ -46,13 +54,12 @@ interface Props {
 const { placement = 'nav', locale } = Astro.props;
 
 /*
- * The frames are square and leave room for the dice to roll; at rest it fills the 91 × 96 box of
- * the design, and the frame spills a little past it on every side. Sizes are the frame's side in
- * CSS pixels, at 1x and 2x.
+ * The frames are square and leave room for the dice to roll; at rest it fills the box of the
+ * design (`--size-dice-*`), and the frame spills a little past it on every side. Sizes are the
+ * frame's side in CSS pixels, at 1x and 2x: 74 for the nav's 68 × 72, 198 for the hero.
  */
 const DIR = '/img/dado';
-const side = placement === 'hero' ? 198 : 99;
-const cut = placement === 'hero' ? 'rueda' : 'pausa';
+const side = placement === 'hero' ? 198 : 74;
 const srcset = (name: string): string =>
   `${DIR}/dado-${name}-${side}.webp 1x, ${DIR}/dado-${name}-${side * 2}.webp 2x`;
 
@@ -65,6 +72,10 @@ const interactive = locale !== undefined && targets.length > 0;
 const s = locale ? t(locale) : undefined;
 ---
 
+{/*
+  The nav's still frame carries the scroll sheet in `data-scrub`; the hero's carries its animated
+  WebP in `data-animated`. The script below reads either, and only once the page has loaded.
+*/}
 {interactive && locale && s ? (
   <a
     class="link nav"
@@ -73,27 +84,33 @@ const s = locale ? t(locale) : undefined;
     data-dice={JSON.stringify(targets)}
   >
     <span class="box">
-      <picture>
-        <source
-          media="(prefers-reduced-motion: reduce)"
-          srcset={srcset('quieto')}
-          type="image/webp"
-        />
-        <img
-          class="dice"
-          src={`${DIR}/dado-quieto-${side}.webp`}
-          srcset={srcset('quieto')}
-          data-animated={srcset(cut)}
-          alt=""
-          width={side}
-          height={side}
-          loading="eager"
-        />
-      </picture>
+      <img
+        class="dice"
+        src={`${DIR}/dado-quieto-${side}.webp`}
+        srcset={srcset('quieto')}
+        data-scrub={srcset('scrub')}
+        alt=""
+        width={side}
+        height={side}
+        loading="eager"
+      />
     </span>
   </a>
+) : placement === 'nav' ? (
+  <span class="box nav">
+    <img
+      class="dice"
+      src={`${DIR}/dado-quieto-${side}.webp`}
+      srcset={srcset('quieto')}
+      data-scrub={srcset('scrub')}
+      alt=""
+      width={side}
+      height={side}
+      loading="eager"
+    />
+  </span>
 ) : (
-  <span class:list={['box', placement]}>
+  <span class="box hero">
     <picture>
       <source
         media="(prefers-reduced-motion: reduce)"
@@ -104,7 +121,7 @@ const s = locale ? t(locale) : undefined;
         class="dice"
         src={`${DIR}/dado-quieto-${side}.webp`}
         srcset={srcset('quieto')}
-        data-animated={srcset(cut)}
+        data-animated={srcset('rueda')}
         alt=""
         width={side}
         height={side}
@@ -117,31 +134,168 @@ const s = locale ? t(locale) : undefined;
 <script>
   import { animate } from 'motion/mini';
 
-  /*
-   * The animation goes in after the page has loaded (see the top of this file). Not under
-   * reduced motion: there the <source> shows `quieto` whatever the `<img>` holds, so there is
-   * nothing to gain from downloading it.
+  function reduced(): boolean {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /* The sheet's layout (see the top of this file and public/img/dado/). */
+  const FRAMES = 56;
+  const COLUMNS = 8;
+  /* Scroll, in CSS pixels, that turns the dice one frame: a whole roll every ~670 px. */
+  const PIXELS_PER_FRAME = 12;
+  /* The roll on load, at the export's own pace: 50 ms a frame. */
+  const FRAME_TIME = 50;
+  /* How much of the way to the scroll's frame the dice covers each frame, so a jump rolls. */
+  const FOLLOW = 0.25;
+
+  /** The 1x or the 2x file out of a `srcset` of the two, for this screen. */
+  function pick(srcset: string): string | undefined {
+    const files = srcset.split(',').map((entry) => entry.trim().split(/\s+/)[0]);
+    return window.devicePixelRatio > 1 ? (files[1] ?? files[0]) : files[0];
+  }
+
+  /**
+   * The nav's dice: swaps the still frame for a canvas that draws the sheet one frame at a time,
+   * rolls once, and from then on follows the scroll.
    */
-  function animateDice(): void {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    for (const image of document.querySelectorAll<HTMLImageElement>('img[data-animated]')) {
-      const srcset = image.dataset.animated;
-      if (!srcset) continue;
-      const next = new Image();
-      next.sizes = image.sizes;
-      next.srcset = srcset;
-      void next
-        .decode()
-        .catch(() => undefined)
-        .then(() => {
-          image.srcset = srcset;
-        });
-    }
+  function startScrub(image: HTMLImageElement): void {
+    const url = pick(image.dataset.scrub ?? '');
+    if (!url) return;
+
+    /*
+     * On `load`, not `decode()`: a page in a background tab may hold the decode back for as
+     * long as it stays hidden, and the first `drawImage` decodes a sheet this small anyway.
+     */
+    const sheet = new Image();
+    void new Promise<void>((resolve, reject) => {
+      sheet.addEventListener('load', () => resolve(), { once: true });
+      sheet.addEventListener('error', () => reject(new Error(url)), { once: true });
+      sheet.src = url;
+    })
+      .then(() => {
+        const size = sheet.naturalWidth / COLUMNS;
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        canvas.className = image.className;
+        canvas.width = size;
+        canvas.height = size;
+        canvas.setAttribute('aria-hidden', 'true');
+
+        let drawn = -1;
+        const draw = (position: number): void => {
+          const frame = ((Math.round(position) % FRAMES) + FRAMES) % FRAMES;
+          if (frame === drawn) return;
+          drawn = frame;
+          context.clearRect(0, 0, size, size);
+          context.drawImage(
+            sheet,
+            (frame % COLUMNS) * size,
+            Math.floor(frame / COLUMNS) * size,
+            size,
+            size,
+            0,
+            0,
+            size,
+            size,
+          );
+        };
+        draw(0);
+        image.replaceWith(canvas);
+
+        /*
+         * `target` is where the scroll has taken the dice, in frames; `shown` is where it is,
+         * which catches up a quarter of the way each frame. The roll on load runs `target` up
+         * by a whole turn; a scroll during it takes over from wherever it got to.
+         */
+        let target = 0;
+        let shown = 0;
+        let intro: number | undefined = performance.now();
+        let pending = false;
+
+        const tick = (now: number): void => {
+          pending = false;
+          if (intro !== undefined) {
+            target = Math.min((now - intro) / FRAME_TIME, FRAMES);
+            shown = target;
+            if (target >= FRAMES) intro = undefined;
+          } else {
+            shown += (target - shown) * FOLLOW;
+            if (Math.abs(target - shown) < 0.05) shown = target;
+          }
+          draw(shown);
+          if (intro !== undefined || shown !== target) schedule();
+        };
+        const schedule = (): void => {
+          if (pending) return;
+          pending = true;
+          window.requestAnimationFrame(tick);
+        };
+        schedule();
+
+        /*
+         * Every scroll on the page, the window's and any box's, in the capture phase because a
+         * box's scroll does not bubble. Each scroller's last position is kept, so what moves the
+         * dice is how far it went, down and right forwards, up and left backwards.
+         */
+        const last = new WeakMap<EventTarget, { x: number; y: number }>();
+        const where = (from: EventTarget): { x: number; y: number } =>
+          from instanceof Element
+            ? { x: from.scrollLeft, y: from.scrollTop }
+            : { x: window.scrollX, y: window.scrollY };
+        last.set(document, where(document));
+
+        document.addEventListener(
+          'scroll',
+          (event) => {
+            const from = event.target ?? document;
+            const now = where(from);
+            const before = last.get(from);
+            last.set(from, now);
+            if (!before) return;
+            const moved = now.x - before.x + (now.y - before.y);
+            if (moved === 0) return;
+            if (intro !== undefined) {
+              intro = undefined;
+              shown = target;
+            }
+            target += moved / PIXELS_PER_FRAME;
+            schedule();
+          },
+          { capture: true, passive: true },
+        );
+      })
+      .catch(() => undefined);
+  }
+
+  /** The holding page's dice: puts the animated WebP in, decoded first so it never blanks. */
+  function startRoll(image: HTMLImageElement): void {
+    const srcset = image.dataset.animated;
+    if (!srcset) return;
+    const next = new Image();
+    next.sizes = image.sizes;
+    next.srcset = srcset;
+    void next
+      .decode()
+      .catch(() => undefined)
+      .then(() => {
+        image.srcset = srcset;
+      });
+  }
+
+  /*
+   * After the load, when the browser is idle (see the top of this file). Not under reduced
+   * motion: the dice stays still there, so there is nothing to gain from downloading anything.
+   */
+  function start(): void {
+    if (reduced()) return;
+    document.querySelectorAll<HTMLImageElement>('img[data-scrub]').forEach(startScrub);
+    document.querySelectorAll<HTMLImageElement>('img[data-animated]').forEach(startRoll);
   }
 
   const idle = (): void => {
-    if ('requestIdleCallback' in window) window.requestIdleCallback(animateDice, { timeout: 2000 });
-    else setTimeout(animateDice, 200);
+    if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2000 });
+    else setTimeout(start, 200);
   };
   if (document.readyState === 'complete') idle();
   else window.addEventListener('load', idle, { once: true });
@@ -151,10 +305,6 @@ const s = locale ? t(locale) : undefined;
   /* If the spin never finishes (a hidden tab stops animations), go anyway. */
   const LATEST = 1000;
 
-  function reduced(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
   for (const dice of document.querySelectorAll<HTMLAnchorElement>('[data-dice]')) {
     let targets: string[] = [];
     try {
@@ -163,7 +313,6 @@ const s = locale ? t(locale) : undefined;
       targets = [];
     }
 
-    const image = dice.querySelector<HTMLElement>('.dice');
     let rolling = false;
 
     if (targets.length > 0) {
@@ -196,6 +345,8 @@ const s = locale ? t(locale) : undefined;
           window.location.href = choice;
         };
 
+        /* Looked up now: by the time of the click the still frame may have become the canvas. */
+        const image = dice.querySelector<HTMLElement>('.dice');
         if (!image || reduced()) {
           go();
           return;
@@ -220,7 +371,7 @@ const s = locale ? t(locale) : undefined;
 </script>
 
 <style>
-  /* The box the dice takes in the layout: 91 × 96 in the design, twice that on the holding page. */
+  /* The box the dice takes in the layout: the design's, and twice that on the holding page. */
   .box {
     position: relative;
     display: block;
@@ -229,12 +380,16 @@ const s = locale ? t(locale) : undefined;
   }
 
   .hero {
-    width: min(calc(var(--size-dice-width) * 2), 60vw);
+    width: min(var(--size-dice-hero-width), 60vw);
     height: auto;
     aspect-ratio: 91 / 96;
   }
 
-  /* The frame, centred on the box and a little larger than it (see the comment at the top). */
+  /*
+   * The frame, centred on the box and a little larger than it (see the comment at the top). It
+   * lets clicks through: the link is the box, so the dice takes no more of the page's clicks
+   * than the box it sits in, however far its corners swing.
+   */
   .dice {
     position: absolute;
     top: 50%;
@@ -242,6 +397,8 @@ const s = locale ? t(locale) : undefined;
     width: calc(100% * var(--ratio-dice-frame));
     max-width: none;
     height: auto;
+    aspect-ratio: 1;
+    pointer-events: none;
 
     /* `translate`, not `transform`: the spin on click animates the transform and keeps this. */
     translate: -50% -50%;
@@ -253,11 +410,12 @@ const s = locale ? t(locale) : undefined;
   }
 
   /*
-   * Above the page's content: the collages start at the top of the page, and although they
-   * keep the cells under the dice empty, their boxes still covered it and took its clicks.
+   * Fixed to the screen, over the nav row, so it stays in sight however far the page scrolls.
+   * Above the page's content: the collages keep the cells under the dice empty, but their boxes
+   * still covered it and took its clicks, and photos now pass under it as the page scrolls.
    */
   .nav {
-    position: absolute;
+    position: fixed;
     z-index: 3;
     top: var(--size-dice-top);
     left: 50%;
@@ -270,7 +428,8 @@ const s = locale ? t(locale) : undefined;
    * click (the image's transform) and the centring (the link's transform). The holding page's
    * dice is left alone: it is already rolling.
    */
-  .nav .box {
+  .nav .box,
+  .box.nav {
     animation: dice-in var(--dur-base) var(--ease-out) calc(var(--dur-stagger) * 4) backwards;
   }
 
@@ -282,10 +441,19 @@ const s = locale ? t(locale) : undefined;
     }
   }
 
-  /* On a narrow screen the nav fills the row, so the dice goes under it instead of over it. */
+  /*
+   * On a narrow screen the nav fills the row, so the dice goes under it, in the page's flow
+   * (src/layouts/Base.astro gives it a row of its own), and sticks to the top of the screen
+   * once the nav has scrolled away.
+   */
   @media (width < 48rem) {
     .nav {
-      top: calc(var(--size-header-height) + var(--space-1));
+      position: sticky;
+      top: var(--space-1);
+      left: auto;
+      justify-self: center;
+      margin-top: var(--space-1);
+      transform: none;
     }
   }
 </style>

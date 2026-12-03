@@ -97,8 +97,11 @@ check en rojo no publica.
     sección, el nav se queda, y el panel empieza justo debajo de él. Si en algún momento se
     saca, `VOLVER` pasa a ser la única salida de la página.
 - **Dado** arriba al centro, debajo del nav. Es la animación del diseño (el dado rueda por sus
-  seis caras): en la página de espera rueda todo el tiempo; en el nav descansa 3 s en G, L y P y
-  rueda 3 s. Al hacer click gira y
+  seis caras): en la página de espera rueda todo el tiempo. En el nav (decidido en la reunión
+  del 2026-12-02) va al 75 % del tamaño del diseño, queda siempre a la vista al scrollear
+  (en mobile, debajo del nav hasta que se va de pantalla), rueda una vez al cargar y después
+  solo se mueve con el scroll: avanza al bajar o ir a la derecha y retrocede al subir o ir a la
+  izquierda. Con movimiento reducido o sin JavaScript queda quieto. Al hacer click gira y
   navega a un proyecto al azar entre los que tienen `inDice: true`. El sorteo es del lado del
   cliente.
   - **A definir**: si excluye el proyecto que se está viendo.
