@@ -166,52 +166,84 @@ collections:
             hint: >-
               Si la dejás vacía, YouTube usa la suya. Para cualquier link que no sea de YouTube
               o Vimeo es obligatoria. No puede ser un GIF.
+      # Photos and videos in one list, in the editor's order. Each item is saved with `type`
+      # (foto | video), which the Zod union in src/content.config.ts reads; keep both in sync.
+      # The English file keeps `type` and the item's position, so translations stay matched.
       - name: gallery
-        label: Imágenes
-        label_singular: Imagen
+        label: Galería
+        label_singular: Elemento
         widget: list
         required: false
         i18n: duplicate
-        summary: '{{fields.alt}}'
-        fields:
-          - { name: image, label: Imagen, widget: image }
-          - name: part
-            label: Sección
-            widget: select
-            options:
-              - { label: Fotos, value: fotos }
-              - { label: Proceso, value: proceso }
-          - name: focus
-            label: Recorte
-            widget: select
-            default: center
-            hint: Qué parte de la imagen se mantiene cuando se recorta en el collage.
-            options:
-              - { label: Centro, value: center }
-              - { label: Arriba, value: top }
-              - { label: Abajo, value: bottom }
-              - { label: Izquierda, value: left }
-              - { label: Derecha, value: right }
-          - name: alt
-            label: Texto alternativo
-            widget: string
-            i18n: true
-            hint: Qué se ve en la imagen. Lo leen los lectores de pantalla.
-      - name: videos
-        label: Videos
-        label_singular: Video
-        widget: list
-        required: false
-        i18n: duplicate
-        # Same rule as VIDEO_URL in src/content.config.ts. Keep both in sync.
-        field:
-          name: url
-          label: Link
-          widget: string
-          type: url
-          pattern:
-            - '^https:\/\/(?:(?:www\.)?youtube\.com\/(?:watch\?v=|embed\/|shorts\/)[\w-]{11}|youtu\.be\/[\w-]{11}|(?:www\.)?vimeo\.com\/\d+|player\.vimeo\.com\/video\/\d+)(?:[?&#].*)?$'
-            - Tiene que ser un link de YouTube o de Vimeo.
+        hint: >-
+          Fotos y videos en el orden en que se ven. Las fotos entran en el collage (las primeras
+          8); los videos, no.
+        types:
+          - name: foto
+            label: Foto
+            summary: 'Foto · {{fields.alt}}'
+            fields:
+              - { name: image, label: Imagen, widget: image }
+              - name: part
+                label: Sección
+                widget: select
+                default: fotos
+                hint: En qué parte de la página va.
+                options:
+                  - { label: Fotos, value: fotos }
+                  - { label: Vídeos, value: videos }
+                  - { label: Proceso, value: proceso }
+              - name: focus
+                label: Recorte
+                widget: select
+                default: center
+                hint: Qué parte de la imagen se mantiene cuando se recorta en el collage.
+                options:
+                  - { label: Centro, value: center }
+                  - { label: Arriba, value: top }
+                  - { label: Abajo, value: bottom }
+                  - { label: Izquierda, value: left }
+                  - { label: Derecha, value: right }
+              - name: alt
+                label: Texto alternativo
+                widget: string
+                i18n: true
+                hint: Qué se ve en la imagen. Lo leen los lectores de pantalla.
+          - name: video
+            label: Video de YouTube o Vimeo
+            summary: 'Video · {{fields.title}}'
+            fields:
+              # Same rule as VIDEO_URL in src/content.config.ts. Keep both in sync.
+              - name: url
+                label: Link
+                widget: string
+                type: url
+                pattern:
+                  - '^https:\/\/(?:(?:www\.)?youtube\.com\/(?:watch\?v=|embed\/|shorts\/)[\w-]{11}|youtu\.be\/[\w-]{11}|(?:www\.)?vimeo\.com\/\d+|player\.vimeo\.com\/video\/\d+)(?:[?&#].*)?$'
+                  - Tiene que ser un link de YouTube o de Vimeo.
+              - name: title
+                label: Título
+                widget: string
+                required: false
+                i18n: true
+                hint: Por ejemplo, «Visualizer 3». Lo leen los lectores de pantalla.
+              - name: poster
+                label: Miniatura
+                widget: image
+                required: false
+                accept: image/avif,image/jpeg,image/png,image/webp
+                hint: >-
+                  Si la dejás vacía, YouTube usa la suya. Un video de Vimeo sin miniatura se muestra
+                  con el reproductor. No puede ser un GIF.
+              - name: part
+                label: Sección
+                widget: select
+                default: videos
+                hint: En qué parte de la página va.
+                options:
+                  - { label: Fotos, value: fotos }
+                  - { label: Vídeos, value: videos }
+                  - { label: Proceso, value: proceso }
       - name: collageSeed
         label: Semilla del collage
         widget: number

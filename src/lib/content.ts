@@ -61,6 +61,14 @@ export async function getGeneral(locale: Locale): Promise<General> {
 type ProjectEntry = CollectionEntry<'proyectos'>;
 type ProjectTranslation = CollectionEntry<'proyectosEn'>['data'];
 export type ProjectData = ProjectEntry['data'];
+export type GalleryItem = ProjectData['gallery'][number];
+export type GalleryFoto = Extract<GalleryItem, { type: 'foto' }>;
+export type GalleryVideo = Extract<GalleryItem, { type: 'video' }>;
+
+/** The photos of a gallery, in order: what the collage and the full-screen viewer show. */
+export function galleryPhotos(gallery: GalleryItem[]): GalleryFoto[] {
+  return gallery.filter((item): item is GalleryFoto => item.type === 'foto');
+}
 
 export interface Project {
   /** The folder under `src/content/proyectos`, which is also the URL slug. */
@@ -107,10 +115,20 @@ function translate(entry: ProjectEntry, en: ProjectTranslation | undefined): Pro
       ...credit,
       role: fallback(en?.credits?.[index]?.role, credit.role, field(`credits[${index}].role`)),
     })),
-    gallery: es.gallery.map((item, index) => ({
-      ...item,
-      alt: fallback(en?.gallery?.[index]?.alt, item.alt, field(`gallery[${index}].alt`)),
-    })),
+    gallery: es.gallery.map((item, index) => {
+      const translated = en?.gallery?.[index];
+      const name = field(`gallery[${index}]`);
+      if (item.type === 'foto') {
+        return { ...item, alt: fallback(translated?.alt, item.alt, `${name}.alt`) };
+      }
+      return {
+        ...item,
+        title:
+          item.title === undefined
+            ? undefined
+            : fallback(translated?.title, item.title, `${name}.title`),
+      };
+    }),
   };
 }
 
@@ -160,8 +178,9 @@ export function excerpt(text: string, max = 155): string {
 }
 
 /**
- * The images a project puts in its collage: the gallery, in order, and the cover when there is
- * no gallery yet, so a project still has something behind its name.
+ * The images a project puts in its collage: the photos of the gallery, in order, and the cover
+ * when there are none yet, so a project still has something behind its name. Videos stay out:
+ * an iframe cannot be cropped to a cell and weighs far more than a photo.
  *
  * They carry no alt text. On a project page every one of them is listed again in the sections
  * below with its real alt; on the list, the names of the projects are the text and the collage
@@ -169,8 +188,9 @@ export function excerpt(text: string, max = 155): string {
  */
 export function collageItems(project: Project): CollageItem[] {
   const { gallery, cover } = project.data;
-  if (gallery.length > 0) {
-    return gallery.map(({ image, focus }) => ({ image, alt: '', focus }));
+  const photos = galleryPhotos(gallery);
+  if (photos.length > 0) {
+    return photos.map(({ image, focus }) => ({ image, alt: '', focus }));
   }
   return [{ image: cover, alt: '', focus: 'center' }];
 }

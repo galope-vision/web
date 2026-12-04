@@ -1,7 +1,7 @@
 ---
 /**
  * The full-screen viewer of a project page: any photo in the collage or in the Fotos and
- * Proceso sections opens here, over the whole window, and the arrows walk through the gallery.
+ * Proceso sections opens here, over the whole window, and the arrows walk through the gallery's photos.
  *
  * It is a native `<dialog>` opened with `showModal()`, which brings for free what a viewer has
  * to get right: focus moves in and comes back to the photo that opened it, the page behind is
@@ -14,14 +14,15 @@
  */
 import { getImage } from 'astro:assets';
 import { t, type Locale } from '../lib/i18n';
-import type { ProjectData } from '../lib/content';
+import type { GalleryFoto } from '../lib/content';
 
 interface Props {
   locale: Locale;
-  gallery: ProjectData['gallery'];
+  /** The photos of the gallery, in order; the sections and the collage open them by index. */
+  photos: GalleryFoto[];
 }
 
-const { locale, gallery } = Astro.props;
+const { locale, photos: gallery } = Astro.props;
 const s = t(locale);
 
 /** Two sizes, never wider than the original: Drive's copies come at 2000 px on the long side. */

@@ -30,7 +30,7 @@ export const TYPES = [
   'show-en-vivo',
 ] as const;
 export const CATEGORIES = TYPES;
-export const GALLERY_PARTS = ['fotos', 'proceso'] as const;
+export const GALLERY_PARTS = ['fotos', 'videos', 'proceso'] as const;
 export const FOCUS = ['center', 'top', 'bottom', 'left', 'right'] as const;
 export const DESCRIPTION_MAX = 600;
 

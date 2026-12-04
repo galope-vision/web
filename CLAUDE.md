@@ -53,7 +53,7 @@ src/content.config.ts  Zod schemas mirroring every CMS field
 src/styles/          tokens.css (ONLY place for colors/type/spacing/motion values), global.css
 src/components/      Header, LocaleSwitch, Dice, Logo, Placeholder, GoogleTagManager, Collage,
                      ProjectList, ProjectPanel, ProjectDetail, ProjectSections, VideoEmbed,
-                     FeaturedVideo, Viewer, …
+                     FeaturedVideo, VideoFacade, Viewer, …
 src/lib/             collage.ts (seeded layout), i18n.ts (locales, routes, dictionaries),
                      video.ts (what a pasted video link or embed code is),
                      content.ts (content per locale, Spanish fallback), options.ts (option keys),
@@ -71,10 +71,11 @@ title · group (select) · type (select) · categories (multi-select) · quote (
 description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) ·
 featuredVideo (optional {source: link or pasted embed code, title (optional), poster (optional
 image, not a GIF; required for a link that is not YouTube/Vimeo)}, read by `src/lib/video.ts`) ·
-gallery (list of {image, part: fotos|proceso, focus: center|top|bottom|left|right, alt (required)}) ·
-videos (list of YouTube/Vimeo URLs, validated) · collageSeed (number, default 0) · order (number) ·
+gallery (list of items with `type`: foto {image, part, focus: center|top|bottom|left|right,
+alt (required)} or video {url (YouTube/Vimeo, validated), title (optional), poster (optional, not a
+GIF), part}; part: fotos|videos|proceso) · collageSeed (number, default 0) · order (number) ·
 inDice (bool) · visible (bool, default true) · date.
-Translated fields: quote, description, credit roles, alt texts, the main video's title. `group`, `type` and `categories` store
+Translated fields: quote, description, credit roles, alt texts, video titles (gallery and main). `group`, `type` and `categories` store
 keys whose ES/EN labels live in the code dictionary. Titles and names are not translated.
 
 `ajustes/general.yml`: info text + highlights ({phrase, image, alt}; each phrase must appear verbatim
@@ -120,7 +121,8 @@ Seeded, constrained random layout computed at build time (`src/lib/collage.ts`),
   out full (the «PROYECTOS» page of the Figma).
 - Seed = slug + `collageSeed` (same project → same collage; editors bump `collageSeed` to reshuffle).
 - If no seed meets the constraints, fall back to the fixed Figma composition. Never ship a broken collage.
-- Max 8 images (from `gallery`, in order); the rest only appear in the Fotos/Proceso sections.
+- Max 8 photos (from `gallery`, in order; videos never enter the collage); the rest only appear in
+  the Fotos/Vídeos/Proceso sections.
 - `object-fit: cover`, `object-position` from `focus`.
 
 ## Motion rules
