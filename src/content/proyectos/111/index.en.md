@@ -15,6 +15,8 @@ credits:
   - role: Production
     name: Arena Collective
 cover: foto-7.jpg
+featuredVideo:
+  source: https://www.youtube.com/watch?v=hfABkoRgNRg
 gallery:
   - image: foto-1.jpg
     part: fotos
