@@ -2,7 +2,7 @@
 
 - Estado: **aprobada** por Caro el 2026-12-04. Faltan las respuestas de Galope (§ 8, 1–5).
 - Avance (2026-12-04): pasos 0 y 1 hechos (#83, y el video del 111 en #84); paso 2 en #85.
-  Faltan 2b (GIF), 3 (Loop), 4 y 5, que esperan las decisiones 6–10.
+  Faltan 2b (GIF), 3 (Loop), 4 y 5; las decisiones 6–11 ya están tomadas.
 - Fecha: 2026-12-02
 - Origen: reunión con Galope del 2026-12-02 («nice to have»). Caso de referencia: el proyecto
   **111** (`src/content/proyectos/111/`), donde lo más importante es el video.
@@ -417,7 +417,10 @@ Para **Galope**:
    prefieren mezclarlos entre las fotos? El modelo permite las dos cosas proyecto por proyecto.
 5. ¿Quieren títulos para cada video («Visualizer 1 — …»)?
 
-Para **Caro**:
+Para **Caro** (decididas el 2026-12-04, todas como recomendaba el plan: `sharp` declarado,
+8 MB por loop y 10 MB por GIF, poster obligatorio en los loops, hasta 3 loops en el collage,
+un botón de pausa por loop y lista cerrada de plataformas; el disco de DonWeb queda por
+confirmar):
 
 6. ¿Declaramos `sharp` en `package.json` para sacar el primer cuadro de los GIF? Ya viene con
    Astro (no suma peso). Sin eso, el editor carga la imagen fija a mano.
