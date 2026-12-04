@@ -1,6 +1,8 @@
 # Plan: fotos, loops y videos mezclados en un proyecto
 
 - Estado: **aprobada** por Caro el 2026-12-04. Faltan las respuestas de Galope (§ 8, 1–5).
+- Avance (2026-12-04): pasos 0 y 1 hechos (#83, y el video del 111 en #84); paso 2 en #85.
+  Faltan 2b (GIF), 3 (Loop), 4 y 5, que esperan las decisiones 6–10.
 - Fecha: 2026-12-02
 - Origen: reunión con Galope del 2026-12-02 («nice to have»). Caso de referencia: el proyecto
   **111** (`src/content/proyectos/111/`), donde lo más importante es el video.
@@ -211,9 +213,13 @@ Lo que confirma la documentación de Sveltia (`/docs/fields/list`, `/docs/fields
   achicar.
 - El backend de GitHub **no soporta Git LFS**.
 
-Lo que **no** está documentado y hay que probar antes de escribir código (paso 0, § 11):
-cómo se comporta `i18n: true` en campos dentro de `types` con `structure: multiple_files`, y
-qué hace el CMS con elementos viejos que no tienen `type`.
+Lo que no estaba documentado se probó en el paso 0, con Sveltia en modo repositorio local:
+
+- `type` se guarda en `index.md` **y** en `index.en.md`. El inglés guarda, por elemento,
+  `type`, `image`/`url` y los campos traducidos (`alt`, `title`), emparejados por posición.
+- Un elemento sin `type` se muestra como «tipo desconocido» y no se puede editar: la migración
+  es obligatoria.
+- `max_file_size` por campo, dentro de `media_libraries`, valida contra el schema de Sveltia.
 
 ## 4. GIF, loops y peso
 
