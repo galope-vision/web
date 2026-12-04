@@ -1,9 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import stills from './src/integrations/stills.ts';
 
 // https://astro.build/config
 export default defineConfig({
   output: 'static',
+  // The still frames of animated GIFs (src/lib/stills.ts).
+  integrations: [stills()],
   // The production domain (docs/dns-setup.md). It makes the `hreflang` links absolute, which is
   // what search engines require, and gives `Astro.site` to anything that builds absolute URLs.
   site: 'https://ga-lo-pe.com',
