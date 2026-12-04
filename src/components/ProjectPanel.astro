@@ -113,9 +113,10 @@ const s = t(locale);
   const details = document.getElementById('project-details');
   /* The page carries the state, so the layout (ProjectDetail.astro) can follow it. */
   const page = document.querySelector<HTMLElement>('.detail');
-  /* The collage's photos and everything in the sections under it: the whole page rearranges. */
+  /* The main video, the collage's photos and everything in the sections under it: the whole
+     page rearranges. */
   const items = [
-    ...(page?.querySelectorAll<HTMLElement>('.collage .item, .content .grid > *') ?? []),
+    ...(page?.querySelectorAll<HTMLElement>('.featured, .collage .item, .content .grid > *') ?? []),
   ];
   /* Past this many, the rest set off together, so a long gallery does not trail for seconds. */
   const MAX_STAGGERED = 12;

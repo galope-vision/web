@@ -155,6 +155,17 @@ Tiene dos estados, y el toggle no cambia la URL:
 - En mobile, «Menos/Más Info» y «VOLVER» van en una barra fija al pie de la pantalla, para que
   estén a mano en cualquier punto de la página.
 
+Si el proyecto tiene **video principal** (`featuredVideo`), va arriba de todo en la columna
+del collage, antes del collage (en mobile, después del panel), y no se repite en la sección
+Vídeos. Empieza debajo del dado y del título, así el collage de abajo no deja celdas libres
+para ellos, y nunca es más alto que la pantalla. Se ve así:
+
+- YouTube o Vimeo: la miniatura con ▶; el reproductor carga recién al hacer clic y arranca
+  solo. La miniatura es la que subió el editor o, en YouTube, la del video. Un Vimeo sin
+  miniatura se ve con el reproductor directo.
+- Cualquier otro link: la miniatura (obligatoria) con ▶ y «Ver en <sitio> ↗», que abre el video
+  en otra pestaña.
+
 Debajo del collage van las secciones **Fotos**, **Vídeos** y **Proceso**, con todas las
 imágenes y los videos del proyecto. El collage muestra como máximo 8 imágenes.
 
@@ -204,6 +215,7 @@ Marcados con 🌐: se traducen (i18n de Sveltia). El resto es igual en los dos i
 | `description` 🌐 | texto | ≤ ~600 caracteres |
 | `credits` | lista de `{ role 🌐, name, url? }` | `url` es opcional. Si está, tiene que ser una URL válida |
 | `cover` | imagen | Obligatorio |
+| `featuredVideo` | `{ source, title 🌐, poster }` | Opcional. `source`: un link `https` o el código para insertar (`<iframe src="…">`), del que solo se usa el `src`. `poster`: imagen, no GIF; obligatoria si el link no es de YouTube ni de Vimeo |
 | `gallery` | lista de `{ image, part, focus, alt 🌐 }` | `part`: `fotos` \| `proceso`. `focus`: `center\|top\|bottom\|left\|right`. `alt` obligatorio |
 | `videos` | lista de URLs | Solo YouTube o Vimeo, validadas |
 | `collageSeed` | número | Opcional, por defecto 0. Cambiarlo «mezcla» el collage (§ 7) |

@@ -135,6 +135,37 @@ collections:
         label: Portada
         widget: image
         i18n: duplicate
+      # Read by src/lib/video.ts: a link, or the embed code a platform gives. Only its `src` is
+      # used. Keep the rules in sync with `featuredVideo` in src/content.config.ts.
+      - name: featuredVideo
+        label: Video principal
+        widget: object
+        required: false
+        collapsed: true
+        i18n: duplicate
+        hint: Va arriba de todo en la página del proyecto, antes del collage.
+        fields:
+          - name: source
+            label: Link o código para insertar
+            widget: text
+            hint: >-
+              Pegá el link del video o el código para insertar que da la plataforma (en YouTube:
+              Compartir → Insertar). YouTube y Vimeo se ven en la página; cualquier otro link
+              se abre en otra pestaña.
+          - name: title
+            label: Título
+            widget: string
+            required: false
+            i18n: true
+            hint: Por ejemplo, el nombre del tema. Lo leen los lectores de pantalla.
+          - name: poster
+            label: Miniatura
+            widget: image
+            required: false
+            accept: image/avif,image/jpeg,image/png,image/webp
+            hint: >-
+              Si la dejás vacía, YouTube usa la suya. Para cualquier link que no sea de YouTube
+              o Vimeo es obligatoria. No puede ser un GIF.
       - name: gallery
         label: Imágenes
         label_singular: Imagen

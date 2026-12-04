@@ -1,0 +1,225 @@
+---
+/**
+ * A project's main video, at the top of the page, above the collage (meeting of 2026-12-02,
+ * docs/plan-medios-mixtos.md § 6).
+ *
+ * The editor pastes a link or an embed code; `src/lib/video.ts` has already made it one of:
+ *
+ * - **A YouTube or Vimeo video with a thumbnail**: a facade. The page shows the thumbnail and a
+ *   play mark, and the player — a few hundred KB of someone else's JavaScript — is only fetched
+ *   when it is clicked, so it never weighs on the first load (CLAUDE.md: Lighthouse ≥ 90 on
+ *   mobile). The facade is a link to the video: without JavaScript it goes to YouTube or Vimeo,
+ *   with it the script below swaps it for the player, already playing.
+ * - **A Vimeo video with no thumbnail**: Vimeo has none to borrow without asking its API at build
+ *   time, so it gets the lazy iframe the Vídeos section uses.
+ * - **Any other link**: the thumbnail, which opens the video on its own site in a new tab.
+ *
+ * The thumbnail is the poster the editor uploaded, or YouTube's own. It is the first thing on the
+ * page, so it is fetched eagerly and with high priority: it is the page's likely Largest
+ * Contentful Paint, which the collage would otherwise be.
+ *
+ * From 48rem up the video starts below the dice, which is pinned over the top of the page, and
+ * below the title of a folded panel, so the collage under it no longer keeps cells free for them
+ * (`openTop` in src/lib/collage.ts).
+ */
+import { Image } from 'astro:assets';
+import VideoEmbed from './VideoEmbed.astro';
+import { t, type Locale } from '../lib/i18n';
+import type { ProjectData } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  /** The project's title, for the video's accessible name when it has none of its own. */
+  project: string;
+  video: NonNullable<ProjectData['featuredVideo']>;
+}
+
+const { locale, project, video } = Astro.props;
+const { source, poster } = video;
+const s = t(locale);
+
+const name = video.title ?? `${project} — ${s('project.video')}`;
+
+/** YouTube's thumbnail at 480 × 360, which every video has; the script tries a larger one. */
+const youtubeThumbnail =
+  source.kind === 'embed' && source.provider === 'youtube'
+    ? `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`
+    : undefined;
+
+const facade = source.kind === 'embed' && (poster !== undefined || youtubeThumbnail !== undefined);
+/* The player starts as soon as it is there: the click that brought it was the visitor's. */
+const player =
+  source.kind === 'embed'
+    ? `${source.embed}${source.embed.includes('?') ? '&' : '?'}autoplay=1`
+    : undefined;
+---
+
+<div class="featured" data-enter>
+  {source.kind === 'embed' && !facade && <VideoEmbed url={source.watch} title={name} />}
+  {(facade || source.kind === 'link') && (
+    <a
+      class="facade"
+      href={source.kind === 'embed' ? source.watch : source.url}
+      data-player={player}
+      data-title={name}
+      {...(source.kind === 'link' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      aria-label={
+        source.kind === 'embed'
+          ? `${s('video.play')}: ${name}`
+          : `${s('video.watchOn')} ${source.host}: ${name} ${s('contact.newTab')}`
+      }
+    >
+      {poster ? (
+        <Image
+          class="thumbnail"
+          src={poster}
+          alt=""
+          widths={[640, 1280, 1920].filter((width) => width < poster.width).concat(poster.width)}
+          sizes="(width >= 48rem) 75vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      ) : (
+        <img
+          class="thumbnail"
+          src={youtubeThumbnail}
+          alt=""
+          width="480"
+          height="360"
+          loading="eager"
+          fetchpriority="high"
+          data-youtube={source.kind === 'embed' ? source.id : undefined}
+        />
+      )}
+      <span class="play" aria-hidden="true">
+        ▶
+      </span>
+      {source.kind === 'link' && (
+        <span class="host" aria-hidden="true">
+          {s('video.watchOn')} {source.host} ↗
+        </span>
+      )}
+    </a>
+  )}
+</div>
+
+<script>
+  /*
+   * The facade becomes the player on click. A click with a modifier key or another button is
+   * left to the browser, so "open in a new tab" still goes to YouTube or Vimeo.
+   */
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.featured [data-player]')) {
+    link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = link.dataset.player ?? '';
+      iframe.title = link.dataset.title ?? '';
+      iframe.allow =
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = 'player';
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  }
+
+  /*
+   * YouTube's 1280 × 720 thumbnail, when the video has one. Not every video does, and for those
+   * YouTube answers with a 120 × 90 grey placeholder rather than an error, so the larger one is
+   * fetched aside and only used when it is real. The 480 × 360 one stays otherwise.
+   */
+  for (const thumbnail of document.querySelectorAll<HTMLImageElement>('[data-youtube]')) {
+    const large = new Image();
+    large.addEventListener('load', () => {
+      if (large.naturalWidth > 120) thumbnail.src = large.src;
+    });
+    large.src = `https://i.ytimg.com/vi/${thumbnail.dataset.youtube}/maxresdefault.jpg`;
+  }
+</script>
+
+<style>
+  /*
+   * From 48rem up the dice is pinned over the top of the page (Dice.astro), and on a project
+   * page with its panel folded the title is pinned over the top-left corner. The video starts
+   * below both: the dice ends at its top plus its height, and the content column starts below
+   * the nav row and the page's top padding (ProjectDetail.astro).
+   */
+  @media (width >= 48rem) {
+    .featured {
+      margin-top: calc(var(--size-dice-top) + var(--size-dice-height) - var(--size-header-height));
+    }
+  }
+
+  /*
+   * Never taller than the screen below the dice, with room to spare, so the whole frame is in
+   * sight at once. In "Menos info" the column is the whole width of the screen, and a 16:9 frame
+   * that wide would be taller than the screen; there it stays centred.
+   */
+  .facade,
+  .featured :global(.player),
+  .featured :global(.frame) {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: calc(
+      (100svh - var(--size-dice-top) - var(--size-dice-height) - var(--space-4)) * 16 / 9
+    );
+    margin-inline: auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 0;
+    background-color: color-mix(in srgb, var(--color-placeholder) 70%, transparent);
+  }
+
+  /*
+   * YouTube's 480 × 360 thumbnail has the 16:9 frame letterboxed in black; covering a 16:9 box
+   * crops exactly the bars away.
+   */
+  .thumbnail {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur-fast) var(--ease-out);
+  }
+
+  /* A dark disc behind the mark, so it reads over a light frame and over a red one alike. */
+  .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: var(--space-4);
+    aspect-ratio: 1;
+    padding-left: var(--space-halo);
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    color: var(--color-accent);
+    font-size: var(--fs-display);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  .host {
+    position: absolute;
+    bottom: var(--space-1);
+    left: var(--space-1);
+    padding: 0 var(--space-halo);
+    background-color: var(--color-bg);
+    font-size: var(--fs-nav);
+  }
+
+  .facade:hover .thumbnail,
+  .facade:focus-visible .thumbnail {
+    scale: 1.03;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thumbnail {
+      transition: none;
+    }
+  }
+</style>

@@ -92,6 +92,17 @@ function translate(entry: ProjectEntry, en: ProjectTranslation | undefined): Pro
     ...es,
     quote: es.quote === undefined ? undefined : fallback(en?.quote, es.quote, field('quote')),
     description: fallback(en?.description, es.description, field('description')),
+    featuredVideo: es.featuredVideo && {
+      ...es.featuredVideo,
+      title:
+        es.featuredVideo.title === undefined
+          ? undefined
+          : fallback(
+              en?.featuredVideo?.title,
+              es.featuredVideo.title,
+              field('featuredVideo.title'),
+            ),
+    },
     credits: es.credits.map((credit, index) => ({
       ...credit,
       role: fallback(en?.credits?.[index]?.role, credit.role, field(`credits[${index}].role`)),
