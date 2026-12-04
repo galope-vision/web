@@ -1,6 +1,6 @@
 # Plan: fotos, loops y videos mezclados en un proyecto
 
-- Estado: **propuesta**, para que Caro la revise. No hay código todavía.
+- Estado: **aprobada** por Caro el 2026-12-04. Faltan las respuestas de Galope (§ 8, 1–5).
 - Fecha: 2026-12-02
 - Origen: reunión con Galope del 2026-12-02 («nice to have»). Caso de referencia: el proyecto
   **111** (`src/content/proyectos/111/`), donde lo más importante es el video.
