@@ -9,7 +9,7 @@
  * Non-translated fields use `i18n: duplicate` in the CMS, so the English file repeats them.
  * The English schemas only validate the translated fields and ignore the rest.
  */
-import { defineCollection } from 'astro:content';
+import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -38,6 +38,14 @@ const videoPaste = z
     }
     return source;
   });
+
+/**
+ * A thumbnail. Not a GIF: a still is what this is, and Astro would turn an animated one into a
+ * moving thumbnail (docs/plan-medios-mixtos.md § 4.1).
+ */
+function still(image: SchemaContext['image']) {
+  return image().refine((poster) => poster.format !== 'gif', 'The thumbnail cannot be a GIF');
+}
 
 /** Keeps the path without extension as the id: `111-documental/index.en` → `111-documental/en`. */
 function localizedId({ entry }: { entry: string }): string {
@@ -68,13 +76,7 @@ const proyectos = defineCollection({
         .object({
           source: videoPaste,
           title: text.optional(),
-          /*
-           * Not a GIF: a still is what this is, and Astro would turn an animated one into a
-           * moving thumbnail (docs/plan-medios-mixtos.md § 4.1).
-           */
-          poster: image()
-            .refine((poster) => poster.format !== 'gif', 'The thumbnail cannot be a GIF')
-            .optional(),
+          poster: still(image).optional(),
         })
         .superRefine(({ source, poster }, ctx) => {
           // A plain link brings no player and no thumbnail: the poster is all the page can show.
@@ -87,17 +89,32 @@ const proyectos = defineCollection({
           }
         })
         .optional(),
+      /*
+       * Photos and videos in one list, in the order the editor puts them (Sveltia `types`,
+       * docs/plan-medios-mixtos.md § 3). `part` says which section each one goes to.
+       */
       gallery: z
         .array(
-          z.object({
-            image: image(),
-            part: z.enum(GALLERY_PARTS),
-            focus: z.enum(FOCUS).default('center'),
-            alt: text,
-          }),
+          z.discriminatedUnion('type', [
+            z.object({
+              type: z.literal('foto'),
+              image: image(),
+              part: z.enum(GALLERY_PARTS).default('fotos'),
+              focus: z.enum(FOCUS).default('center'),
+              alt: text,
+            }),
+            z.object({
+              type: z.literal('video'),
+              url: videoUrl,
+              /* What a screen reader calls it; "<project> — Vídeo n" when there is none. */
+              title: text.optional(),
+              /* YouTube has a thumbnail of its own; a Vimeo video without one gets the player. */
+              poster: still(image).optional(),
+              part: z.enum(GALLERY_PARTS).default('videos'),
+            }),
+          ]),
         )
         .default([]),
-      videos: z.array(videoUrl).default([]),
       collageSeed: z.number().int().nonnegative().default(0),
       order: z.number().int(),
       inDice: z.boolean().default(true),
@@ -118,7 +135,7 @@ const proyectosEn = defineCollection({
     featuredVideo: z.looseObject({ title: text.optional() }).optional(),
     description: text.max(DESCRIPTION_MAX).optional(),
     credits: z.array(z.looseObject({ role: text.optional() })).optional(),
-    gallery: z.array(z.looseObject({ alt: text.optional() })).optional(),
+    gallery: z.array(z.looseObject({ alt: text.optional(), title: text.optional() })).optional(),
   }),
 });
 

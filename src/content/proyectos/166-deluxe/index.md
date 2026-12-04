@@ -19,45 +19,60 @@ credits:
     name: Topo
 cover: portada.jpg
 gallery:
-  - image: foto-1.jpg
+  - type: foto
+    image: foto-1.jpg
     part: fotos
     alt: Retrato de frente sobre fondo negro
-  - image: foto-2.jpg
+  - type: foto
+    image: foto-2.jpg
     part: fotos
     alt: Retrato de perfil mirando a cámara, sobre fondo negro
-  - image: foto-3.jpg
+  - type: foto
+    image: foto-3.jpg
     part: fotos
     alt: Retrato de perfil con la mirada baja, sobre fondo negro
-  - image: foto-4.jpg
+  - type: foto
+    image: foto-4.jpg
     part: fotos
     alt: Retrato de tres cuartos sobre fondo negro
-  - image: foto-5.jpg
+  - type: foto
+    image: foto-5.jpg
     part: fotos
     alt: Detalle granulado de un rostro en blanco y negro
-  - image: foto-6.jpg
+  - type: foto
+    image: foto-6.jpg
     part: fotos
     alt: Retrato en blanco y negro haciendo el gesto de paz en la calle
-  - image: foto-7.jpg
+  - type: foto
+    image: foto-7.jpg
     part: fotos
     alt: Retrato en blanco y negro con las manos en alto
-  - image: foto-8.jpg
+  - type: foto
+    image: foto-8.jpg
     part: fotos
     alt: Una persona con pasamontañas levanta el pulgar, en blanco y negro
-  - image: foto-9.jpg
+  - type: foto
+    image: foto-9.jpg
     part: fotos
     alt: Contratapa de la edición deluxe, con el listado de temas en rombo
-  - image: foto-10.jpg
+  - type: foto
+    image: foto-10.jpg
     part: fotos
     alt: Una notebook mostrando un video grabado en la calle
-  - image: foto-11.jpg
+  - type: foto
+    image: foto-11.jpg
     part: fotos
     alt: Un chico con campera negra en una calle europea
-  - image: proceso-1.jpg
+  - type: foto
+    image: proceso-1.jpg
     part: proceso
     alt: Maqueta de la portada sobre violeta
-videos:
-  - https://www.youtube.com/watch?v=hxxtH5QqTz8
-  - https://www.youtube.com/watch?v=f51uMJI3dK0
+  - type: video
+    url: https://www.youtube.com/watch?v=hxxtH5QqTz8
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=f51uMJI3dK0
+    part: videos
 collageSeed: 0
 order: 1
 inDice: true

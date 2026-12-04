@@ -7,15 +7,18 @@ categories:
 description: 'Texto provisorio, cargado desde el mapa general: faltan la descripción y los créditos.'
 cover: portada.jpg
 gallery:
-  - image: foto-1.jpg
+  - type: foto
+    image: foto-1.jpg
     part: fotos
     focus: center
     alt: Dos personas colgando cuadros en una galería
-  - image: foto-2.jpg
+  - type: foto
+    image: foto-2.jpg
     part: fotos
     focus: center
     alt: Fotos carnet dentro de un folio sobre papel madera
-  - image: foto-3.jpg
+  - type: foto
+    image: foto-3.jpg
     part: fotos
     focus: center
     alt: Fotos carnet dentro de un folio

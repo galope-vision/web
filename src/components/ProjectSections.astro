@@ -1,7 +1,8 @@
 ---
 /**
- * The Fotos, Vídeos and Proceso sections under the collage, with every image and video of the
- * project — the collage itself shows at most 8 (docs/spec.md § 5.3).
+ * The Fotos, Vídeos and Proceso sections under the collage, with every photo and video of the
+ * project — the collage itself shows at most 8 photos (docs/spec.md § 5.3). Each section holds
+ * the gallery items whose `part` it is, photos and videos alike, in the order of the gallery.
  *
  * PROVISIONAL layout. How these sections look is still an open decision (CLAUDE.md), so this is
  * the plain reading of the spec: a heading and everything in it, one column on a narrow screen
@@ -9,96 +10,79 @@
  * those are fixed; the design on top of them is not.
  */
 import { Image } from 'astro:assets';
-import VideoEmbed from './VideoEmbed.astro';
+import VideoFacade from './VideoFacade.astro';
 import { t, type Locale } from '../lib/i18n';
-import type { ProjectData } from '../lib/content';
+import type { GalleryFoto, GalleryVideo } from '../lib/content';
+import type { VideoSource } from '../lib/video';
 
-/** A gallery image and its place in the gallery, which is also its place in the viewer. */
-type GalleryItem = ProjectData['gallery'][number] & { index: number };
+/**
+ * A gallery item as the sections show it: a photo with its place in the full-screen viewer, or
+ * a video with its source worked out and the name a screen reader gives it.
+ */
+export type SectionItem =
+  (GalleryFoto & { viewer: number }) | (GalleryVideo & { source: VideoSource; name: string });
 
 interface Props {
   locale: Locale;
-  title: string;
-  fotos: GalleryItem[];
-  videos: string[];
-  proceso: GalleryItem[];
+  fotos: SectionItem[];
+  videos: SectionItem[];
+  proceso: SectionItem[];
 }
 
-const { locale, title, fotos, videos, proceso } = Astro.props;
+const { locale, fotos, videos, proceso } = Astro.props;
 const s = t(locale);
+
+/*
+ * Fotos has no visible heading: right under the collage, the same photos with "Fotos" over them
+ * read as a repeat of the panel's link. Screen readers still get it, and the link still lands on
+ * the section.
+ */
+const sections = [
+  { id: 'fotos', label: s('project.photos'), items: fotos, hidden: true },
+  { id: 'videos', label: s('project.videos'), items: videos, hidden: false },
+  { id: 'proceso', label: s('project.process'), items: proceso, hidden: false },
+].filter(({ items }) => items.length > 0);
 ---
 
-{fotos.length > 0 && (
-  <section class="section" id="fotos" aria-labelledby="fotos-heading">
-    {/*
-      Hidden to the eye only: right under the collage, the same photos with "Fotos" over them
-      read as a repeat of the panel's link. Screen readers still get the heading, and the
-      link still lands on the section.
-    */}
-    <h2 id="fotos-heading" class="visually-hidden">
-      {s('project.photos')}
+{sections.map(({ id, label, items, hidden }) => (
+  <section class="section" id={id} aria-labelledby={`${id}-heading`}>
+    <h2 id={`${id}-heading`} class:list={{ 'visually-hidden': hidden }}>
+      {label}
     </h2>
     <div class="grid" data-enter-group>
-      {fotos.map((item) => (
-        <button
-          type="button"
-          class="open"
-          data-enter
-          data-viewer-open={item.index}
-          aria-label={`${s('viewer.open')}: ${item.alt}`}
-        >
-          <Image
-            class="image"
-            src={item.image}
-            alt=""
-            widths={[480, 960]}
-            sizes="(width >= 48rem) 50vw, 100vw"
-            loading="lazy"
-          />
-        </button>
-      ))}
+      {items.map((item) =>
+        item.type === 'foto' ? (
+          <button
+            type="button"
+            class="open"
+            data-enter
+            data-viewer-open={item.viewer}
+            aria-label={`${s('viewer.open')}: ${item.alt}`}
+          >
+            <Image
+              class="image"
+              src={item.image}
+              alt=""
+              widths={[480, 960]}
+              sizes="(width >= 48rem) 50vw, 100vw"
+              loading="lazy"
+            />
+          </button>
+        ) : (
+          <div class="video" data-enter>
+            <VideoFacade
+              locale={locale}
+              source={item.source}
+              name={item.name}
+              poster={item.poster}
+              sizes="(width >= 48rem) 50vw, 100vw"
+            />
+          </div>
+        ),
+      )}
     </div>
   </section>
-)}
-
-{videos.length > 0 && (
-  <section class="section" id="videos" aria-labelledby="videos-heading">
-    <h2 id="videos-heading">{s('project.videos')}</h2>
-    <div class="grid" data-enter-group>
-      {videos.map((url, index) => (
-        <div data-enter>
-          <VideoEmbed url={url} title={`${title} — ${s('project.video')} ${index + 1}`} />
-        </div>
-      ))}
-    </div>
-  </section>
-)}
-
-{proceso.length > 0 && (
-  <section class="section" id="proceso" aria-labelledby="proceso-heading">
-    <h2 id="proceso-heading">{s('project.process')}</h2>
-    <div class="grid" data-enter-group>
-      {proceso.map((item) => (
-        <button
-          type="button"
-          class="open"
-          data-enter
-          data-viewer-open={item.index}
-          aria-label={`${s('viewer.open')}: ${item.alt}`}
-        >
-          <Image
-            class="image"
-            src={item.image}
-            alt=""
-            widths={[480, 960]}
-            sizes="(width >= 48rem) 50vw, 100vw"
-            loading="lazy"
-          />
-        </button>
-      ))}
-    </div>
-  </section>
-)}
+))}
 
 <style>
   .section {
@@ -111,17 +95,19 @@ const s = t(locale);
   .grid {
     display: grid;
     gap: var(--space-gutter);
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    /* A photo and a 16:9 video side by side each keep their own height. */
+    align-items: start;
   }
 
   @media (width >= 48rem) {
     .grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     /* "Menos info": the whole width, like the collage above, on the page's four columns. */
     :global([data-info='less']) .grid {
-      grid-template-columns: repeat(var(--grid-columns), 1fr);
+      grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
     }
   }
 

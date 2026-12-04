@@ -166,8 +166,12 @@ para ellos, y nunca es más alto que la pantalla. Se ve así:
 - Cualquier otro link: la miniatura (obligatoria) con ▶ y «Ver en <sitio> ↗», que abre el video
   en otra pestaña.
 
-Debajo del collage van las secciones **Fotos**, **Vídeos** y **Proceso**, con todas las
-imágenes y los videos del proyecto. El collage muestra como máximo 8 imágenes.
+Debajo del collage van las secciones **Fotos**, **Vídeos** y **Proceso**. Cada elemento de la
+galería —foto o video— va a la sección que dice su `part`, en el orden de la galería, así que
+una sección puede mezclar fotos y videos. Los videos se ven como el principal: miniatura con ▶,
+y el reproductor recién al hacer clic. El collage muestra como máximo 8 fotos; los videos no
+entran en el collage ni en el visor de pantalla completa. El video principal no se repite
+abajo.
 
 El «conteo» que se muestra (imágenes + videos), si se usa, **se calcula** y no se guarda.
 
@@ -216,8 +220,7 @@ Marcados con 🌐: se traducen (i18n de Sveltia). El resto es igual en los dos i
 | `credits` | lista de `{ role 🌐, name, url? }` | `url` es opcional. Si está, tiene que ser una URL válida |
 | `cover` | imagen | Obligatorio |
 | `featuredVideo` | `{ source, title 🌐, poster }` | Opcional. `source`: un link `https` o el código para insertar (`<iframe src="…">`), del que solo se usa el `src`. `poster`: imagen, no GIF; obligatoria si el link no es de YouTube ni de Vimeo |
-| `gallery` | lista de `{ image, part, focus, alt 🌐 }` | `part`: `fotos` \| `proceso`. `focus`: `center\|top\|bottom\|left\|right`. `alt` obligatorio |
-| `videos` | lista de URLs | Solo YouTube o Vimeo, validadas |
+| `gallery` | lista de elementos con `type`: `foto` `{ image, part, focus, alt 🌐 }` o `video` `{ url, title 🌐, poster, part }` | `part`: `fotos` \| `videos` \| `proceso` (por defecto `fotos` en una foto y `videos` en un video). `focus`: `center\|top\|bottom\|left\|right`. `alt` obligatorio. `url`: solo YouTube o Vimeo. `poster`: opcional, no GIF |
 | `collageSeed` | número | Opcional, por defecto 0. Cambiarlo «mezcla» el collage (§ 7) |
 | `order` | número | |
 | `inDice` | booleano | Entra o no en el sorteo del dado |
@@ -269,8 +272,8 @@ Es un punto medio entre una composición fija y una generada libremente: posicio
   «Mezclar collage» (`collageSeed`) en el CMS y lo ve en la preview.
 - **Respaldo**: si con una semilla no se cumplen los límites, se prueban otras. Si ninguna
   sirve, se usa la composición fija del Figma. Nunca sale un collage roto.
-- **Cantidad**: hasta 8 imágenes, tomadas de `gallery` en orden. El resto queda solo en las
-  secciones Fotos y Proceso.
+- **Cantidad**: hasta 8 fotos, tomadas de `gallery` en orden (los videos no entran). El resto
+  queda solo en las secciones de abajo.
 - **Mobile**: el mismo algoritmo con un patrón de 2 columnas.
 - **Menos info** (detalle de proyecto, desde 48rem): un tercer patrón de 4 columnas a todo el
   ancho, que reserva la celda del título, las dos del dado y la de los botones.

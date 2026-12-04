@@ -18,49 +18,77 @@ cover: foto-7.jpg
 featuredVideo:
   source: https://www.youtube.com/watch?v=hfABkoRgNRg
 gallery:
-  - image: foto-1.jpg
+  - type: foto
+    image: foto-1.jpg
     part: fotos
     alt: A glass sphere on a pedestal, in the dark
-  - image: foto-2.jpg
+  - type: foto
+    image: foto-2.jpg
     part: fotos
     alt: The glass sphere with a miniature wall inside
-  - image: foto-3.jpg
+  - type: foto
+    image: foto-3.jpg
     part: fotos
     alt: A broken brick wall with a light in the hole
-  - image: foto-4.jpg
+  - type: foto
+    image: foto-4.jpg
     part: fotos
     alt: The broken wall seen from the side, rubble on the floor
-  - image: foto-5.jpg
+  - type: foto
+    image: foto-5.jpg
     part: fotos
     alt: Rubble from the wall scattered in the dark
-  - image: foto-6.jpg
+  - type: foto
+    image: foto-6.jpg
     part: fotos
     alt: A hand paints a red butterfly on a graffiti wall
-  - image: foto-7.jpg
+  - type: foto
+    image: foto-7.jpg
     part: fotos
     alt: Two hands hold the glass sphere with a photo inside
-  - image: foto-8.jpg
+  - type: foto
+    image: foto-8.jpg
     part: fotos
     alt: A red bird inside a cage
-  - image: foto-9.jpg
+  - type: foto
+    image: foto-9.jpg
     part: fotos
     alt: A girl seen from behind, by a wall full of portraits
-  - image: foto-10.jpg
+  - type: foto
+    image: foto-10.jpg
     part: fotos
     alt: A boy sitting in an armchair, in front of a curtain
-  - image: foto-11.jpg
+  - type: foto
+    image: foto-11.jpg
     part: fotos
     alt: A car's red lights on a dark street
-videos:
-  - https://www.youtube.com/watch?v=hfABkoRgNRg
-  - https://www.youtube.com/watch?v=MldGX_mbS-o
-  - https://www.youtube.com/watch?v=-zxlKAR5e2w
-  - https://www.youtube.com/watch?v=du9pnst_JVs
-  - https://www.youtube.com/watch?v=ApIzcbbZtTw
-  - https://www.youtube.com/watch?v=-KK0gXX36J0
-  - https://www.youtube.com/watch?v=dtm0NnpTISQ
-  - https://www.youtube.com/watch?v=ydqMRSjE4Jo
-  - https://www.youtube.com/watch?v=p840nrvFBjg
+  - type: video
+    url: https://www.youtube.com/watch?v=hfABkoRgNRg
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=MldGX_mbS-o
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=-zxlKAR5e2w
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=du9pnst_JVs
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=ApIzcbbZtTw
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=-KK0gXX36J0
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=dtm0NnpTISQ
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=ydqMRSjE4Jo
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=p840nrvFBjg
+    part: videos
 collageSeed: 0
 order: 1
 inDice: true

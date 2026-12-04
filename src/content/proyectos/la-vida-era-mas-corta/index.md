@@ -23,85 +23,135 @@ credits:
     name: The Movement
 cover: portada.jpg
 gallery:
-  - image: foto-1.jpg
+  - type: foto
+    image: foto-1.jpg
     part: fotos
     alt: Un violinista y Milo J grabando en un estudio blanco
-  - image: foto-2.jpg
+  - type: foto
+    image: foto-2.jpg
     part: fotos
     alt: Músicos charlando en el estudio, uno con una guitarra
-  - image: foto-3.jpg
+  - type: foto
+    image: foto-3.jpg
     part: fotos
     alt: Milo J frente a la computadora, mirando a cámara
-  - image: foto-4.jpg
+  - type: foto
+    image: foto-4.jpg
     part: fotos
     alt: Un pozo en la tierra
-  - image: foto-5.jpg
+  - type: foto
+    image: foto-5.jpg
     part: fotos
     alt: Un chico de espaldas en un campo, en blanco y negro
-  - image: foto-6.jpg
+  - type: foto
+    image: foto-6.jpg
     part: fotos
     alt: Un cartel abandonado de Santiago del Estero entre la maleza
-  - image: foto-7.jpg
+  - type: foto
+    image: foto-7.jpg
     part: fotos
     alt: Retrato de Milo J con campera negra sobre fondo claro
-  - image: foto-8.jpg
+  - type: foto
+    image: foto-8.jpg
     part: fotos
     alt: Un grupo de gauchos posando junto a un corral
-  - image: foto-9.jpg
+  - type: foto
+    image: foto-9.jpg
     part: fotos
     alt: 'Contratapa del disco: un rostro con frases escritas a mano'
-  - image: foto-10.jpg
+  - type: foto
+    image: foto-10.jpg
     part: fotos
     alt: 'Tapa del disco: primer plano de una boca con un diente de oro'
-  - image: foto-11.jpg
+  - type: foto
+    image: foto-11.jpg
     part: fotos
     alt: Retrato movido en un cementerio
-  - image: foto-12.jpg
+  - type: foto
+    image: foto-12.jpg
     part: fotos
     alt: Músicos grabando en un estudio blanco
-  - image: foto-13.jpg
+  - type: foto
+    image: foto-13.jpg
     part: fotos
     alt: Músicos descansando en el estudio
-  - image: foto-14.jpg
+  - type: foto
+    image: foto-14.jpg
     part: fotos
     alt: Retrato de frente con dientes de oro y polera blanca
-  - image: foto-15.jpg
+  - type: foto
+    image: foto-15.jpg
     part: fotos
     alt: Un chico de espaldas frente a una tela blanca
-  - image: foto-16.jpg
+  - type: foto
+    image: foto-16.jpg
     part: fotos
     alt: Un diente de oro sobre tierra negra
-  - image: foto-17.jpg
+  - type: foto
+    image: foto-17.jpg
     part: fotos
     alt: Arbustos en un paisaje sepia
-  - image: foto-18.jpg
+  - type: foto
+    image: foto-18.jpg
     part: fotos
     alt: Un chico sin remera en un camino de tierra
-  - image: foto-19.jpg
+  - type: foto
+    image: foto-19.jpg
     part: fotos
     alt: Una silueta en un campo al atardecer
-  - image: proceso-1.jpg
+  - type: foto
+    image: proceso-1.jpg
     part: proceso
     alt: Afiche con el título del disco sobre una mano
-  - image: proceso-2.jpg
+  - type: foto
+    image: proceso-2.jpg
     part: proceso
     alt: Exvoto de metal con iniciales grabadas
-videos:
-  - https://www.youtube.com/watch?v=9GCyD6HexgM
-  - https://www.youtube.com/watch?v=Lg2UXs9SDx4
-  - https://www.youtube.com/watch?v=2ezVj9wLr5U
-  - https://www.youtube.com/watch?v=dKVYuxTTmmA
-  - https://www.youtube.com/watch?v=7WBy2u9epeM
-  - https://www.youtube.com/watch?v=fK7cGwZqWaM
-  - https://www.youtube.com/watch?v=-chPyyuAMLI
-  - https://www.youtube.com/watch?v=kaX4bwL6UlM
-  - https://www.youtube.com/watch?v=k6DePaKr-7g
-  - https://www.youtube.com/watch?v=Zwggkz3z6SY
-  - https://www.youtube.com/watch?v=aRk5vAI9xHc
-  - https://www.youtube.com/watch?v=eKX1uoKDDaI
-  - https://www.youtube.com/watch?v=brrkTawr0n4
-  - https://www.youtube.com/watch?v=ObMo7H8CZRg
-  - https://www.youtube.com/watch?v=PkU5_6_KGps
+  - type: video
+    url: https://www.youtube.com/watch?v=9GCyD6HexgM
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=Lg2UXs9SDx4
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=2ezVj9wLr5U
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=dKVYuxTTmmA
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=7WBy2u9epeM
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=fK7cGwZqWaM
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=-chPyyuAMLI
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=kaX4bwL6UlM
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=k6DePaKr-7g
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=Zwggkz3z6SY
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=aRk5vAI9xHc
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=eKX1uoKDDaI
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=brrkTawr0n4
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=ObMo7H8CZRg
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=PkU5_6_KGps
+    part: videos
 collageSeed: 0
 order: 1
 inDice: true

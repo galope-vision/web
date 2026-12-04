@@ -18,45 +18,60 @@ credits:
     name: Topo
 cover: portada.jpg
 gallery:
-  - image: foto-1.jpg
+  - type: foto
+    image: foto-1.jpg
     part: fotos
     alt: Front-facing portrait on a black background
-  - image: foto-2.jpg
+  - type: foto
+    image: foto-2.jpg
     part: fotos
     alt: Profile portrait looking at the camera, on a black background
-  - image: foto-3.jpg
+  - type: foto
+    image: foto-3.jpg
     part: fotos
     alt: Profile portrait looking down, on a black background
-  - image: foto-4.jpg
+  - type: foto
+    image: foto-4.jpg
     part: fotos
     alt: Three-quarter portrait on a black background
-  - image: foto-5.jpg
+  - type: foto
+    image: foto-5.jpg
     part: fotos
     alt: Grainy black-and-white close-up of a face
-  - image: foto-6.jpg
+  - type: foto
+    image: foto-6.jpg
     part: fotos
     alt: Black-and-white portrait making the peace sign in the street
-  - image: foto-7.jpg
+  - type: foto
+    image: foto-7.jpg
     part: fotos
     alt: Black-and-white portrait with hands raised
-  - image: foto-8.jpg
+  - type: foto
+    image: foto-8.jpg
     part: fotos
     alt: A person in a balaclava gives a thumbs up, in black and white
-  - image: foto-9.jpg
+  - type: foto
+    image: foto-9.jpg
     part: fotos
     alt: Back cover of the deluxe edition, with the track list set in a diamond
-  - image: foto-10.jpg
+  - type: foto
+    image: foto-10.jpg
     part: fotos
     alt: A laptop showing a video shot in the street
-  - image: foto-11.jpg
+  - type: foto
+    image: foto-11.jpg
     part: fotos
     alt: A boy in a black jacket on a European street
-  - image: proceso-1.jpg
+  - type: foto
+    image: proceso-1.jpg
     part: proceso
     alt: Cover mockup on purple
-videos:
-  - https://www.youtube.com/watch?v=hxxtH5QqTz8
-  - https://www.youtube.com/watch?v=f51uMJI3dK0
+  - type: video
+    url: https://www.youtube.com/watch?v=hxxtH5QqTz8
+    part: videos
+  - type: video
+    url: https://www.youtube.com/watch?v=f51uMJI3dK0
+    part: videos
 collageSeed: 0
 order: 1
 inDice: true
