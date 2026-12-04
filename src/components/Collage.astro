@@ -26,9 +26,15 @@ interface Props {
    * Paint. The rest stay lazy. Leave it off for a collage that is not on the first screen.
    */
   priority?: boolean;
+  /**
+   * The covers of the projects list: they rest at `--opacity-cover` and the one pointed at or
+   * focused comes up to full. Every other collage keeps its photographs at full opacity and,
+   * instead, dims the others while one is pointed at (docs/spec.md § 8).
+   */
+  covers?: boolean;
 }
 
-const { items, seed, priority = false } = Astro.props;
+const { items, seed, priority = false, covers = false } = Astro.props;
 
 const images: CollageImage[] = items.map(({ image }) => ({ aspect: image.width / image.height }));
 const layout = collage(images, seed);
@@ -95,6 +101,7 @@ function drift(index: number): string {
     class="collage"
     data-enter-group
     data-fallback={layout.fallback ? '' : undefined}
+    data-covers={covers ? '' : undefined}
     style={`--wide-aspect: ${layout.wideAspect.toFixed(4)}; --narrow-aspect: ${layout.narrowAspect.toFixed(4)}; --full-aspect: ${layout.fullAspect.toFixed(4)};`}
   >
     {positioned.map(({ item, wide, narrow, full }, index) => {
@@ -225,6 +232,51 @@ function drift(index: number): string {
    */
   .collage[data-still] .item {
     animation-play-state: paused;
+  }
+
+  /*
+   * The covers on the projects list (meeting of 2026-12-02). The opacity is on the photograph,
+   * not on the link around it: the link is what the entrance animates from 0 to 1, and leaving
+   * the photograph's opacity to the stylesheet means the two multiply instead of the entrance
+   * ending on 1 and the cover then jumping down to its resting value.
+   *
+   * Only where there is a pointer that can hover. On a phone nothing would ever bring a cover
+   * up, a tap goes straight to the project, and the list would stay dimmed for good.
+   */
+  @media (hover: hover) {
+    [data-covers] .photo {
+      opacity: var(--opacity-cover);
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    [data-covers] .link:hover .photo,
+    [data-covers] .link:focus-visible .photo {
+      opacity: 1;
+    }
+  }
+
+  /*
+   * Everywhere else, pointing at an image brings it forward and takes the others back
+   * (docs/spec.md § 8). It animates the `scale` property, because the drift already owns
+   * `translate` and `rotate` and the parallax writes `transform` inline: `scale` is the one
+   * nobody had claimed, so the three effects stack instead of cancelling each other out.
+   *
+   * `:not(:hover)` rather than dimming everything and undoing it on the hovered one, which
+   * loses on specificity and dims the image being pointed at along with the rest.
+   */
+  .collage:not([data-covers]) .item {
+    transition:
+      scale var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .collage:not([data-covers]):hover .item:not(:hover) {
+    opacity: var(--opacity-collage-dimmed);
+  }
+
+  .collage:not([data-covers]) .item:hover {
+    z-index: 1;
+    scale: 1.03;
   }
 
   /* No idle motion when the visitor asked for less. */

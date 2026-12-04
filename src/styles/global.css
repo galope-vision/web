@@ -87,6 +87,19 @@ a:hover {
   outline-offset: 2px;
 }
 
+/*
+ * Our photographs and videos are not offered for saving: no dragging them out of the page, no
+ * selecting them, and no "Save image" sheet on a long press on iOS. The right-click menu and the
+ * drag in Firefox are taken care of by src/scripts/protect-media.ts. A deterrent, not a lock:
+ * the files are still public and devtools or a screenshot still get them.
+ */
+img,
+video {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* Visible to screen readers only. */
 .visually-hidden {
   position: absolute;
