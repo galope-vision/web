@@ -1,7 +1,7 @@
 ---
 /**
- * A project page: the info panel, the collage, and the Fotos, Vídeos and Proceso sections
- * (docs/spec.md § 5.3). Shared by `/proyectos/[slug]` and `/en/projects/[slug]`.
+ * A project page: the info panel, the main video when there is one, the collage, and the Fotos,
+ * Vídeos and Proceso sections (docs/spec.md § 5.3). Shared by `/proyectos/[slug]` and `/en/projects/[slug]`.
  *
  * From 48rem up the page is two columns: the panel on the left, pinned while the page scrolls,
  * and the collage with the sections under it on the right, as in the Figma — the photos never
@@ -14,12 +14,14 @@
  * can never disagree about whether a part is empty.
  */
 import Collage from './Collage.astro';
+import FeaturedVideo from './FeaturedVideo.astro';
 import ProjectPanel from './ProjectPanel.astro';
 import ProjectSections from './ProjectSections.astro';
 import Viewer from './Viewer.astro';
 import { t, type Locale } from '../lib/i18n';
 import { collageItems, collageSeed } from '../lib/content';
 import type { Project, ProjectPart } from '../lib/content';
+import { sameVideo, videoSource } from '../lib/video';
 
 interface Props {
   locale: Locale;
@@ -41,10 +43,20 @@ const collage = collageItems(project).map((item, index) =>
   data.gallery.length > 0 ? { ...item, viewer: index } : item,
 );
 
+/*
+ * The main video goes at the top (FeaturedVideo.astro) and is not repeated in the Vídeos section
+ * when it is also one of the project's videos.
+ */
+const featured = data.featuredVideo;
+const videos = data.videos.filter((url) => {
+  const source = videoSource(url);
+  return !(featured && source && sameVideo(source, featured.source));
+});
+
 /** A part with nothing in it gets no link, as the spec asks. */
 const parts: ProjectPart[] = [
   fotos.length > 0 && { id: 'fotos', label: s('project.photos') },
-  data.videos.length > 0 && { id: 'videos', label: s('project.videos') },
+  videos.length > 0 && { id: 'videos', label: s('project.videos') },
   proceso.length > 0 && { id: 'proceso', label: s('project.process') },
 ].filter((part): part is ProjectPart => part !== false);
 ---
@@ -52,12 +64,18 @@ const parts: ProjectPart[] = [
 <div class="detail" data-info="more">
   <ProjectPanel locale={locale} data={data} parts={parts} />
   <div class="content">
-    <Collage items={collage} seed={collageSeed(project)} priority />
+    {featured && <FeaturedVideo locale={locale} project={data.title} video={featured} />}
+    <Collage
+      items={collage}
+      seed={collageSeed(project)}
+      priority={!featured}
+      openTop={featured !== undefined}
+    />
     <ProjectSections
       locale={locale}
       title={data.title}
       fotos={fotos}
-      videos={data.videos}
+      videos={videos}
       proceso={proceso}
     />
   </div>

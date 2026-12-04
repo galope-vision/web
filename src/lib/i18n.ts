@@ -39,6 +39,9 @@ const ES_UI = {
   /* Singular, for the accessible title of one embedded video. */
   'project.video': 'Vídeo',
   'project.process': 'Proceso',
+  /* The main video (FeaturedVideo.astro): "Reproducir: <title>", "Ver en vimeo.com". */
+  'video.play': 'Reproducir',
+  'video.watchOn': 'Ver en',
   'viewer.label': 'Foto a pantalla completa',
   'viewer.open': 'Ver en pantalla completa',
   'viewer.close': 'Cerrar',
@@ -77,6 +80,8 @@ const EN_UI: Record<UiKey, string> = {
   'project.videos': 'Videos',
   'project.video': 'Video',
   'project.process': 'Process',
+  'video.play': 'Play',
+  'video.watchOn': 'Watch on',
   'viewer.label': 'Full-screen photo',
   'viewer.open': 'View full screen',
   'viewer.close': 'Close',

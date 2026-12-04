@@ -51,9 +51,11 @@ public/.htaccess     https, caching, 404
 src/content/         proyectos/<slug>/index.md + images · ajustes/general.yml, home.yml
 src/content.config.ts  Zod schemas mirroring every CMS field
 src/styles/          tokens.css (ONLY place for colors/type/spacing/motion values), global.css
-src/components/      Header, LocaleSwitch, Dice, Logo, Placeholder, GoogleTagManager · still to come: Collage,
-                     ProjectList, ProjectPanel, VideoEmbed
+src/components/      Header, LocaleSwitch, Dice, Logo, Placeholder, GoogleTagManager, Collage,
+                     ProjectList, ProjectPanel, ProjectDetail, ProjectSections, VideoEmbed,
+                     FeaturedVideo, Viewer, …
 src/lib/             collage.ts (seeded layout), i18n.ts (locales, routes, dictionaries),
+                     video.ts (what a pasted video link or embed code is),
                      content.ts (content per locale, Spanish fallback), options.ts (option keys),
                      tokens.ts (reads tokens.css for /estilos), entrance.ts (entrance animation values)
 src/scripts/         motion.ts
@@ -67,10 +69,12 @@ docs/                spec.md, adr/, cms-auth-setup.md, guia-carga.md (client gui
 `proyectos` (folder collection, `path: {{slug}}/index`, images stored next to the entry):
 title · group (select) · type (select) · categories (multi-select) · quote (optional) ·
 description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) ·
+featuredVideo (optional {source: link or pasted embed code, title (optional), poster (optional
+image, not a GIF; required for a link that is not YouTube/Vimeo)}, read by `src/lib/video.ts`) ·
 gallery (list of {image, part: fotos|proceso, focus: center|top|bottom|left|right, alt (required)}) ·
 videos (list of YouTube/Vimeo URLs, validated) · collageSeed (number, default 0) · order (number) ·
 inDice (bool) · visible (bool, default true) · date.
-Translated fields: quote, description, credit roles, alt texts. `group`, `type` and `categories` store
+Translated fields: quote, description, credit roles, alt texts, the main video's title. `group`, `type` and `categories` store
 keys whose ES/EN labels live in the code dictionary. Titles and names are not translated.
 
 `ajustes/general.yml`: info text + highlights ({phrase, image, alt}; each phrase must appear verbatim
@@ -94,8 +98,9 @@ On click it spins and navigates to a random project from the `inDice` pool (clie
 - Projects list: grouped by `group`, title + (type); the collage sits to the right of the list,
   never under it (below it on mobile); hover/focus on a row fades in that project's collage
   (200 ms) over the general one.
-- Project detail: info panel on the left, pinned while scrolling from 48rem up; collage and
-  the Fotos/Vídeos/Proceso sections in the right column, never under the text (one column on
+- Project detail: info panel on the left, pinned while scrolling from 48rem up; the main video
+  (if any: a facade that loads the YouTube/Vimeo player on click, or a poster linking out),
+  collage and the Fotos/Vídeos/Proceso sections in the right column, never under the text (one column on
   mobile). Panel: title, description, "Partes del proyecto" links that scroll to their sections
   (the one being read turns red), credits, and at its foot Más/Menos Info above VOLVER. Menos
   Info folds the details away with an opacity/transform animation, and from 48rem up the

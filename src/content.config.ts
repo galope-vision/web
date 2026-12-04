@@ -14,12 +14,30 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 import { CATEGORIES, DESCRIPTION_MAX, FOCUS, GALLERY_PARTS, GROUPS, TYPES } from './lib/options';
+import { videoSource } from './lib/video';
 
 const VIDEO_URL =
   /^https:\/\/(?:(?:www\.)?youtube\.com\/(?:watch\?v=|embed\/|shorts\/)[\w-]{11}|youtu\.be\/[\w-]{11}|(?:www\.)?vimeo\.com\/\d+|player\.vimeo\.com\/video\/\d+)(?:[?&#].*)?$/;
 
 const text = z.string().trim().min(1);
 const videoUrl = z.string().regex(VIDEO_URL, 'Must be a YouTube or Vimeo video URL');
+
+/** A link or a pasted embed code, read by `src/lib/video.ts`. */
+const videoPaste = z
+  .string()
+  .trim()
+  .min(1)
+  .transform((pasted, ctx) => {
+    const source = videoSource(pasted);
+    if (!source) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Must be an https link to the video, or the embed code (<iframe src="https://…">)',
+      });
+      return z.NEVER;
+    }
+    return source;
+  });
 
 /** Keeps the path without extension as the id: `111-documental/index.en` → `111-documental/en`. */
 function localizedId({ entry }: { entry: string }): string {
@@ -46,6 +64,29 @@ const proyectos = defineCollection({
       description: text.max(DESCRIPTION_MAX),
       credits: z.array(z.object({ role: text, name: text, url: z.url().optional() })).default([]),
       cover: image(),
+      featuredVideo: z
+        .object({
+          source: videoPaste,
+          title: text.optional(),
+          /*
+           * Not a GIF: a still is what this is, and Astro would turn an animated one into a
+           * moving thumbnail (docs/plan-medios-mixtos.md § 4.1).
+           */
+          poster: image()
+            .refine((poster) => poster.format !== 'gif', 'The thumbnail cannot be a GIF')
+            .optional(),
+        })
+        .superRefine(({ source, poster }, ctx) => {
+          // A plain link brings no player and no thumbnail: the poster is all the page can show.
+          if (source.kind === 'link' && !poster) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['poster'],
+              message: `A link to ${source.host} needs a thumbnail (only YouTube has its own)`,
+            });
+          }
+        })
+        .optional(),
       gallery: z
         .array(
           z.object({
@@ -74,6 +115,7 @@ const proyectosEn = defineCollection({
   }),
   schema: z.looseObject({
     quote: text.optional(),
+    featuredVideo: z.looseObject({ title: text.optional() }).optional(),
     description: text.max(DESCRIPTION_MAX).optional(),
     credits: z.array(z.looseObject({ role: text.optional() })).optional(),
     gallery: z.array(z.looseObject({ alt: text.optional() })).optional(),

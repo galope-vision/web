@@ -134,6 +134,17 @@ const FULL: Pattern = {
   ],
 };
 
+/*
+ * The same two, for a project page with a main video above the collage (FeaturedVideo.astro).
+ * The video starts below the dice and the title, so the collage's top row is clear of both and
+ * keeping it free would only leave a hole under the video. The buttons' corner stays reserved.
+ */
+const WIDE_OPEN: Pattern = { ...WIDE, reserve: () => [] };
+const FULL_OPEN: Pattern = {
+  ...FULL,
+  reserve: (rows) => [{ column: 0, row: Math.max(rows - 1, 0) }],
+};
+
 /* Below 48rem the dice sits above the content instead of over it, so nothing is reserved. */
 const NARROW: Pattern = {
   columns: 2,
@@ -368,9 +379,14 @@ function layOut(aspects: number[], pattern: Pattern, seed: number): Attempt {
  * The collage for one set of images.
  *
  * `seed` is the slug plus the entry's `collageSeed`, so the same project always gets the same
- * arrangement and an editor can ask for another one by changing the number.
+ * arrangement and an editor can ask for another one by changing the number. `openTop` is for a
+ * collage with something above it that already keeps the dice and the title clear.
  */
-export function collage(images: CollageImage[], seed: string): CollageLayout {
+export function collage(
+  images: CollageImage[],
+  seed: string,
+  { openTop = false }: { openTop?: boolean } = {},
+): CollageLayout {
   const aspects = images.slice(0, MAX_IMAGES).map((image) => image.aspect);
 
   if (aspects.length === 0) {
@@ -386,9 +402,9 @@ export function collage(images: CollageImage[], seed: string): CollageLayout {
   }
 
   const start = hash(seed);
-  const wide = layOut(aspects, WIDE, start);
+  const wide = layOut(aspects, openTop ? WIDE_OPEN : WIDE, start);
   const narrow = layOut(aspects, NARROW, start);
-  const full = layOut(aspects, FULL, start);
+  const full = layOut(aspects, openTop ? FULL_OPEN : FULL, start);
 
   return {
     wide: wide.placements,

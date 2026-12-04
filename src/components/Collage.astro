@@ -32,12 +32,17 @@ interface Props {
    * instead, dims the others while one is pointed at (docs/spec.md § 8).
    */
   covers?: boolean;
+  /**
+   * Something above the collage already keeps the dice and the title clear (a project's main
+   * video), so its top row needs no free cells (src/lib/collage.ts).
+   */
+  openTop?: boolean;
 }
 
-const { items, seed, priority = false, covers = false } = Astro.props;
+const { items, seed, priority = false, covers = false, openTop = false } = Astro.props;
 
 const images: CollageImage[] = items.map(({ image }) => ({ aspect: image.width / image.height }));
-const layout = collage(images, seed);
+const layout = collage(images, seed, { openTop });
 
 /** The placements come back indexed, so each item finds its own in every layout. */
 const positioned = items.flatMap((item, index) => {
