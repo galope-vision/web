@@ -38,6 +38,9 @@ The client must be able to publish content on their own, with no developer invol
   multiplication, both in `src/scripts/motion.ts`. Idle drift in pure CSS. Parallax in our own
   TS, same file.
 
+`sharp` is a declared dependency (it came with Astro already), used only for the first frame of
+animated GIFs (ADR 0010).
+
 Never add a server runtime, database, SSR adapter or paid service.
 
 ## Repo layout
@@ -53,11 +56,13 @@ src/content.config.ts  Zod schemas mirroring every CMS field
 src/styles/          tokens.css (ONLY place for colors/type/spacing/motion values), global.css
 src/components/      Header, LocaleSwitch, Dice, Logo, Placeholder, GoogleTagManager, Collage,
                      ProjectList, ProjectPanel, ProjectDetail, ProjectSections, VideoEmbed,
-                     FeaturedVideo, VideoFacade, Viewer, …
+                     FeaturedVideo, VideoFacade, GifImage, Viewer, …
 src/lib/             collage.ts (seeded layout), i18n.ts (locales, routes, dictionaries),
                      video.ts (what a pasted video link or embed code is),
                      content.ts (content per locale, Spanish fallback), options.ts (option keys),
-                     tokens.ts (reads tokens.css for /estilos), entrance.ts (entrance animation values)
+                     tokens.ts (reads tokens.css for /estilos), entrance.ts (entrance animation values),
+                     gif.ts + stills.ts (animated GIFs and their still frames, ADR 0010)
+src/integrations/    stills.ts (writes and serves the GIF still frames under /_stills/)
 src/scripts/         motion.ts
 src/pages/           index, proyectos/index, proyectos/[slug], info, contacto, estilos, 404
                      en/ mirrors them in English (index, projects, info, contact)
@@ -71,7 +76,7 @@ title · group (select) · type (select) · categories (multi-select) · quote (
 description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) ·
 featuredVideo (optional {source: link or pasted embed code, title (optional), poster (optional
 image, not a GIF; required for a link that is not YouTube/Vimeo)}, read by `src/lib/video.ts`) ·
-gallery (list of items with `type`: foto {image, part, focus: center|top|bottom|left|right,
+gallery (list of items with `type`: foto {image (may be an animated GIF, ≤ 10 MB), part, focus: center|top|bottom|left|right,
 alt (required)} or video {url (YouTube/Vimeo, validated), title (optional), poster (optional, not a
 GIF), part}; part: fotos|videos|proceso) · collageSeed (number, default 0) · order (number) ·
 inDice (bool) · visible (bool, default true) · date.

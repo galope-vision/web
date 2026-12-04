@@ -14,6 +14,8 @@
  * one once.
  */
 import { Image } from 'astro:assets';
+import GifImage from './GifImage.astro';
+import { gif } from '../lib/gif';
 import { collage, type CollageImage, type CollageItem, type Placement } from '../lib/collage';
 
 interface Props {
@@ -51,6 +53,12 @@ const positioned = items.flatMap((item, index) => {
   const full = layout.full.find((placement) => placement.index === index);
   return wide && narrow && full ? [{ item, wide, narrow, full }] : [];
 });
+
+/*
+ * An animated GIF is shown as one animated WebP at the widest a collage cell gets
+ * (src/lib/gif.ts), instead of the three widths a photo is offered in.
+ */
+const gifs = await Promise.all(positioned.map(({ item }) => gif(item.image, 960)));
 
 const round = (value: number): string => `${value.toFixed(3)}%`;
 
@@ -111,6 +119,7 @@ function drift(index: number): string {
   >
     {positioned.map(({ item, wide, narrow, full }, index) => {
       const first = wide.index === largest;
+      const animated = gifs[index];
       const load = first ? { priority: true } : { loading: 'lazy' as const };
       const place = [
         `--x: ${round(wide.x)}`,
@@ -131,16 +140,38 @@ function drift(index: number): string {
 
       return item.href ? (
         <a class="item link" href={item.href} aria-label={item.label} data-enter style={place}>
-          <Image
-            class="photo"
-            src={item.image}
-            alt=""
-            widths={[320, 640, 960]}
-            sizes={sizes(wide, narrow, full)}
-            {...load}
-            style={focus}
-          />
+          {animated ? (
+            <GifImage
+              class="photo"
+              gif={animated}
+              image={item.image}
+              alt=""
+              loading={first ? 'eager' : 'lazy'}
+              style={focus}
+            />
+          ) : (
+            <Image
+              class="photo"
+              src={item.image}
+              alt=""
+              widths={[320, 640, 960]}
+              sizes={sizes(wide, narrow, full)}
+              {...load}
+              style={focus}
+            />
+          )}
         </a>
+      ) : animated ? (
+        <GifImage
+          class="item"
+          data-enter
+          data-viewer-open={item.viewer}
+          gif={animated}
+          image={item.image}
+          alt={item.alt}
+          loading={first ? 'eager' : 'lazy'}
+          style={`${place}; ${focus}`}
+        />
       ) : (
         <Image
           class="item"

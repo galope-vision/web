@@ -173,6 +173,10 @@ y el reproductor recién al hacer clic. El collage muestra como máximo 8 fotos;
 entran en el collage ni en el visor de pantalla completa. El video principal no se repite
 abajo.
 
+Una foto puede ser un **GIF animado** (hasta 10 MB). Se publica como WebP animado, más liviano,
+y se mueve en el collage, en su sección y en el visor. En la sección lleva un botón de pausa,
+que lo frena en toda la página. Con movimiento reducido se ve su primer cuadro, quieto.
+
 El «conteo» que se muestra (imágenes + videos), si se usa, **se calcula** y no se guarda.
 
 ### 5.4 Info (`/info`)

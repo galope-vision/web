@@ -10,7 +10,9 @@
  * those are fixed; the design on top of them is not.
  */
 import { Image } from 'astro:assets';
+import GifImage from './GifImage.astro';
 import VideoFacade from './VideoFacade.astro';
+import { gif } from '../lib/gif';
 import { t, type Locale } from '../lib/i18n';
 import type { GalleryFoto, GalleryVideo } from '../lib/content';
 import type { VideoSource } from '../lib/video';
@@ -42,9 +44,21 @@ const sections = [
   { id: 'videos', label: s('project.videos'), items: videos, hidden: false },
   { id: 'proceso', label: s('project.process'), items: proceso, hidden: false },
 ].filter(({ items }) => items.length > 0);
+
+/* An animated GIF gets one animated WebP, at the widest a section shows it (src/lib/gif.ts). */
+const shown = await Promise.all(
+  sections.map(async (section) => ({
+    ...section,
+    items: await Promise.all(
+      section.items.map(async (item) =>
+        item.type === 'foto' ? { ...item, gif: await gif(item.image, 960) } : item,
+      ),
+    ),
+  })),
+);
 ---
 
-{sections.map(({ id, label, items, hidden }) => (
+{shown.map(({ id, label, items, hidden }) => (
   <section class="section" id={id} aria-labelledby={`${id}-heading`}>
     <h2 id={`${id}-heading`} class:list={{ 'visually-hidden': hidden }}>
       {label}
@@ -52,22 +66,44 @@ const sections = [
     <div class="grid" data-enter-group>
       {items.map((item) =>
         item.type === 'foto' ? (
-          <button
-            type="button"
-            class="open"
-            data-enter
-            data-viewer-open={item.viewer}
-            aria-label={`${s('viewer.open')}: ${item.alt}`}
-          >
-            <Image
-              class="image"
-              src={item.image}
-              alt=""
-              widths={[480, 960]}
-              sizes="(width >= 48rem) 50vw, 100vw"
-              loading="lazy"
-            />
-          </button>
+          item.gif ? (
+            <div class="animated" data-enter>
+              <button
+                type="button"
+                class="open"
+                data-viewer-open={item.viewer}
+                aria-label={`${s('viewer.open')}: ${item.alt}`}
+              >
+                <GifImage class="image" gif={item.gif} image={item.image} alt="" loading="lazy" />
+              </button>
+              <button
+                type="button"
+                class="pause"
+                data-gif-toggle={item.gif.still}
+                aria-pressed="false"
+                aria-label={`${s('media.pause')}: ${item.alt}`}
+              >
+                <span class="pause-icon" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              class="open"
+              data-enter
+              data-viewer-open={item.viewer}
+              aria-label={`${s('viewer.open')}: ${item.alt}`}
+            >
+              <Image
+                class="image"
+                src={item.image}
+                alt=""
+                widths={[480, 960]}
+                sizes="(width >= 48rem) 50vw, 100vw"
+                loading="lazy"
+              />
+            </button>
+          )
         ) : (
           <div class="video" data-enter>
             <VideoFacade
@@ -83,6 +119,26 @@ const sections = [
     </div>
   </section>
 ))}
+
+<script>
+  /*
+   * A GIF moves on its own, so it can be paused (WCAG 2.2.2). Pausing points every copy of it on
+   * the page — this one, the collage's, the viewer's — at its still frame (GifImage.astro), and
+   * playing points them back at the animation. With reduced motion asked for, the browser shows
+   * the still whatever the button says, because the `<source>` wins.
+   */
+  document.addEventListener('click', (event) => {
+    const toggle = (event.target as Element).closest<HTMLButtonElement>('[data-gif-toggle]');
+    const key = toggle?.dataset.gifToggle;
+    if (!toggle || !key) return;
+    const paused = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', String(paused));
+    for (const image of document.querySelectorAll<HTMLImageElement>('img[data-gif]')) {
+      if (image.dataset.gif !== key) continue;
+      image.src = paused ? key : (image.dataset.animated ?? image.src);
+    }
+  });
+</script>
 
 <style>
   .section {
@@ -129,5 +185,42 @@ const sections = [
     display: block;
     width: 100%;
     cursor: zoom-in;
+  }
+  /* A GIF and its pause button: the button sits in the corner of the image, always in sight. */
+  .animated {
+    position: relative;
+  }
+
+  .pause {
+    position: absolute;
+    right: var(--space-1);
+    bottom: var(--space-1);
+    display: grid;
+    place-items: center;
+    width: var(--space-3);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    color: var(--color-text);
+  }
+
+  /* Two bars while it plays (press to pause), a triangle once paused (press to play). */
+  .pause-icon {
+    width: 40%;
+    height: 40%;
+    border-inline: var(--space-halo) solid currentcolor;
+  }
+
+  .pause[aria-pressed='true'] .pause-icon {
+    border: 0;
+    background-color: currentcolor;
+    clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+  }
+
+  /* Nothing moves with reduced motion, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) {
+    .pause {
+      display: none;
+    }
   }
 </style>

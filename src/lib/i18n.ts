@@ -41,6 +41,8 @@ const ES_UI = {
   'project.process': 'Proceso',
   /* The main video (FeaturedVideo.astro): "Reproducir: <title>", "Ver en vimeo.com". */
   'video.play': 'Reproducir',
+  /* The pause button of a GIF; followed by its alt text. */
+  'media.pause': 'Pausar',
   'video.watchOn': 'Ver en',
   'viewer.label': 'Foto a pantalla completa',
   'viewer.open': 'Ver en pantalla completa',
@@ -81,6 +83,7 @@ const EN_UI: Record<UiKey, string> = {
   'project.video': 'Video',
   'project.process': 'Process',
   'video.play': 'Play',
+  'media.pause': 'Pause',
   'video.watchOn': 'Watch on',
   'viewer.label': 'Full-screen photo',
   'viewer.open': 'View full screen',

@@ -1,0 +1,44 @@
+---
+/**
+ * An animated GIF (src/lib/gif.ts), standing in for the `<Image>` a photo gets.
+ *
+ * With `prefers-reduced-motion: reduce` the browser picks the still frame by itself, before
+ * any script runs and without fetching the animation. A paused GIF shows the still too: the
+ * pause button (ProjectSections.astro) points every copy of it at the still, here and in the
+ * collage above, through `data-gif`.
+ *
+ * The `<picture>` is `display: contents`, so the `<img>` is the box: whatever positions, sizes
+ * or crops an image where this is used applies to it unchanged.
+ */
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+import type { Gif } from '../lib/gif';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'alt'> & {
+  gif: Gif;
+  image: ImageMetadata;
+  alt: string;
+};
+
+const { gif, image, alt, ...attributes } = Astro.props;
+---
+
+<picture class="gif">
+  <source media="(prefers-reduced-motion: reduce)" srcset={gif.still} />
+  <img
+    {...attributes}
+    src={gif.src}
+    alt={alt}
+    width={image.width}
+    height={image.height}
+    decoding="async"
+    data-gif={gif.still}
+    data-animated={gif.src}
+  />
+</picture>
+
+<style>
+  .gif {
+    display: contents;
+  }
+</style>

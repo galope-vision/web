@@ -13,6 +13,8 @@
  * ones on either side so the arrows do not wait.
  */
 import { getImage } from 'astro:assets';
+import { gif } from '../lib/gif';
+import { STILL_MAX } from '../lib/stills';
 import { t, type Locale } from '../lib/i18n';
 import type { GalleryFoto } from '../lib/content';
 
@@ -30,6 +32,9 @@ const WIDTHS = [1280, 2048];
 
 const photos = await Promise.all(
   gallery.map(async ({ image, alt }) => {
+    /* A GIF opens as its one animated WebP, at the viewer's largest size (src/lib/gif.ts). */
+    const animated = await gif(image, STILL_MAX);
+    if (animated) return { src: animated.src, srcset: '', alt, still: animated.still };
     const widths = WIDTHS.filter((width) => width < image.width);
     const large = await getImage({
       src: image,
@@ -74,7 +79,20 @@ const photos = await Promise.all(
     src: string;
     srcset: string;
     alt: string;
+    /** A GIF's still frame, shown with reduced motion or once the GIF has been paused. */
+    still?: string;
   }
+
+  /** The address to show a photo at: a GIF's still when it must not move. */
+  const source = (photo: Photo): string => {
+    if (!photo.still) return photo.src;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const paused = [...document.querySelectorAll<HTMLElement>('[data-gif-toggle]')].some(
+      (toggle) =>
+        toggle.dataset.gifToggle === photo.still && toggle.getAttribute('aria-pressed') === 'true',
+    );
+    return reduced || paused ? photo.still : photo.src;
+  };
 
   /* How far a finger has to travel sideways before it counts as a swipe. */
   const SWIPE = 50;
@@ -95,7 +113,7 @@ const photos = await Promise.all(
       const preload = new Image();
       preload.sizes = '100vw';
       preload.srcset = photo.srcset;
-      preload.src = photo.src;
+      preload.src = source(photo);
     };
 
     const show = (index: number): void => {
@@ -109,7 +127,7 @@ const photos = await Promise.all(
        */
       image.dataset.loading = '';
       image.srcset = photo.srcset;
-      image.src = photo.src;
+      image.src = source(photo);
       image.alt = photo.alt;
       count.textContent = `${current + 1} / ${photos.length}`;
       const shown = (): void => {
