@@ -7,6 +7,13 @@
 
 AddDefaultCharset utf-8
 
+# The loops' types, in case the host's MIME table lacks them: Safari will not play a video
+# served as anything else.
+<IfModule mod_mime.c>
+  AddType video/mp4 .mp4
+  AddType video/webm .webm
+</IfModule>
+
 # A directory with no index file must not be listed. Rule 4 below depends on this.
 Options -Indexes
 
@@ -75,6 +82,10 @@ ErrorDocument 404 /404.html
   ExpiresByType image/jpeg "access plus 1 week"
   ExpiresByType image/svg+xml "access plus 1 week"
   ExpiresByType image/x-icon "access plus 1 week"
+
+  # Loops (src/lib/loops.ts) are hashed under `/_astro/` like the images Astro optimises.
+  ExpiresByType video/mp4 "access plus 1 week"
+  ExpiresByType video/webm "access plus 1 week"
 
   # HTML is never cached: it is what points at the hashed assets, so a cached copy would hide a
   # deploy behind stale markup.

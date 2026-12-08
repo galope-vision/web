@@ -63,6 +63,7 @@ type ProjectTranslation = CollectionEntry<'proyectosEn'>['data'];
 export type ProjectData = ProjectEntry['data'];
 export type GalleryItem = ProjectData['gallery'][number];
 export type GalleryFoto = Extract<GalleryItem, { type: 'foto' }>;
+export type GalleryLoop = Extract<GalleryItem, { type: 'loop' }>;
 export type GalleryVideo = Extract<GalleryItem, { type: 'video' }>;
 
 /** The photos of a gallery, in order: what the collage and the full-screen viewer show. */
@@ -118,7 +119,7 @@ function translate(entry: ProjectEntry, en: ProjectTranslation | undefined): Pro
     gallery: es.gallery.map((item, index) => {
       const translated = en?.gallery?.[index];
       const name = field(`gallery[${index}]`);
-      if (item.type === 'foto') {
+      if (item.type === 'foto' || item.type === 'loop') {
         return { ...item, alt: fallback(translated?.alt, item.alt, `${name}.alt`) };
       }
       return {

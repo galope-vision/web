@@ -1,0 +1,71 @@
+---
+/**
+ * A Loop item: a short silent MP4 or WebM that plays over and over (docs/plan-medios-mixtos.md
+ * § 6), standing in for the `<Image>` a photo gets.
+ *
+ * Nothing is fetched until it is needed: `preload="none"`, and the poster — an image Astro
+ * optimizes, required in the CMS — is what shows meanwhile. src/scripts/loops.ts starts it
+ * once it is on screen and stops it off screen, with the tab hidden, once its pause button
+ * (ProjectSections.astro) has been pressed, and always with reduced motion, where the poster
+ * stays. Without JavaScript the poster is all there is.
+ *
+ * Its box takes the poster's proportions, and the video is cropped to them from `focus`.
+ *
+ * It has no sound track to mute, but `muted` is still what lets a browser play it unasked.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+import { loopType } from '../lib/loops';
+import type { Focus } from '../lib/options';
+
+type Props = Omit<HTMLAttributes<'video'>, 'src' | 'poster'> & {
+  /** The file's URL (src/lib/loops.ts). It also names the loop for its pause button. */
+  src: string;
+  /** The file's name, for its MIME type. */
+  file: string;
+  poster: ImageMetadata;
+  /** The widest the loop is shown at, for its poster. */
+  width: number;
+  /** What a crop keeps, as a photo's `focus`. */
+  focus: Focus;
+  /** What a screen reader hears, as a photo's alt text. Empty when the loop is decorative. */
+  alt: string;
+};
+
+const { src, file, poster, width, focus, alt, class: className, ...attributes } = Astro.props;
+const still = await getImage({ src: poster, width: Math.min(width, poster.width), format: 'webp' });
+---
+
+<video
+  {...attributes}
+  class:list={['loop', className]}
+  style={`object-position: ${focus}`}
+  poster={still.src}
+  width={poster.width}
+  height={poster.height}
+  muted
+  loop
+  playsinline
+  preload="none"
+  disablepictureinpicture
+  data-loop={src}
+  aria-label={alt || undefined}
+  aria-hidden={alt ? undefined : 'true'}
+>
+  <source src={src} type={loopType(file)} />
+</video>
+
+<script>
+  import '../scripts/loops';
+</script>
+
+<style>
+  /*
+   * The box has the poster's proportions (its width and height above), and the video covers it,
+   * cropped from `focus`: a poster and a video that differ a little never leave bars around it.
+   */
+  .loop {
+    object-fit: cover;
+  }
+</style>

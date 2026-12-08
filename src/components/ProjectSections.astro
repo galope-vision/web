@@ -1,8 +1,8 @@
 ---
 /**
- * The Fotos, Vídeos and Proceso sections under the collage, with every photo and video of the
- * project — the collage itself shows at most 8 photos (docs/spec.md § 5.3). Each section holds
- * the gallery items whose `part` it is, photos and videos alike, in the order of the gallery.
+ * The Fotos, Vídeos and Proceso sections under the collage, with every photo, loop and video of
+ * the project — the collage itself shows at most 8 photos (docs/spec.md § 5.3). Each section
+ * holds the gallery items whose `part` it is, of any type, in the order of the gallery.
  *
  * PROVISIONAL layout. How these sections look is still an open decision (CLAUDE.md), so this is
  * the plain reading of the spec: a heading and everything in it, one column on a narrow screen
@@ -11,18 +11,22 @@
  */
 import { Image } from 'astro:assets';
 import GifImage from './GifImage.astro';
+import LoopVideo from './LoopVideo.astro';
 import VideoFacade from './VideoFacade.astro';
 import { gif } from '../lib/gif';
 import { t, type Locale } from '../lib/i18n';
-import type { GalleryFoto, GalleryVideo } from '../lib/content';
+import type { GalleryFoto, GalleryLoop, GalleryVideo } from '../lib/content';
 import type { VideoSource } from '../lib/video';
 
 /**
- * A gallery item as the sections show it: a photo with its place in the full-screen viewer, or
- * a video with its source worked out and the name a screen reader gives it.
+ * A gallery item as the sections show it: a photo or a loop with its place in the full-screen
+ * viewer (and, for a loop, the URL of its file), or a video with its source worked out and the
+ * name a screen reader gives it.
  */
 export type SectionItem =
-  (GalleryFoto & { viewer: number }) | (GalleryVideo & { source: VideoSource; name: string });
+  | (GalleryFoto & { viewer: number })
+  | (GalleryLoop & { viewer: number; src: string })
+  | (GalleryVideo & { source: VideoSource; name: string });
 
 interface Props {
   locale: Locale;
@@ -79,7 +83,7 @@ const shown = await Promise.all(
               <button
                 type="button"
                 class="pause"
-                data-gif-toggle={item.gif.still}
+                data-media-toggle={item.gif.still}
                 aria-pressed="false"
                 aria-label={`${s('media.pause')}: ${item.alt}`}
               >
@@ -104,6 +108,34 @@ const shown = await Promise.all(
               />
             </button>
           )
+        ) : item.type === 'loop' ? (
+          <div class="animated" data-enter>
+            <button
+              type="button"
+              class="open"
+              data-viewer-open={item.viewer}
+              aria-label={`${s('viewer.open')}: ${item.alt}`}
+            >
+              <LoopVideo
+                class="image"
+                src={item.src}
+                file={item.video}
+                poster={item.poster}
+                width={960}
+                focus={item.focus}
+                alt=""
+              />
+            </button>
+            <button
+              type="button"
+              class="pause"
+              data-media-toggle={item.src}
+              aria-pressed="false"
+              aria-label={`${s('media.pause')}: ${item.alt}`}
+            >
+              <span class="pause-icon" aria-hidden="true" />
+            </button>
+          </div>
         ) : (
           <div class="video" data-enter>
             <VideoFacade
@@ -121,21 +153,29 @@ const shown = await Promise.all(
 ))}
 
 <script>
+  import { update } from '../scripts/loops';
+
   /*
-   * A GIF moves on its own, so it can be paused (WCAG 2.2.2). Pausing points every copy of it on
-   * the page — this one, the collage's, the viewer's — at its still frame (GifImage.astro), and
-   * playing points them back at the animation. With reduced motion asked for, the browser shows
-   * the still whatever the button says, because the `<source>` wins.
+   * A GIF or a loop moves on its own, so it can be paused (WCAG 2.2.2). The button pauses every
+   * copy of it on the page — this one, the collage's, the viewer's: a GIF is pointed at its still
+   * frame (GifImage.astro) and back, a loop is held (src/scripts/loops.ts). With reduced motion
+   * asked for nothing moves, whatever the button says, and the button is hidden.
    */
   document.addEventListener('click', (event) => {
-    const toggle = (event.target as Element).closest<HTMLButtonElement>('[data-gif-toggle]');
-    const key = toggle?.dataset.gifToggle;
+    const toggle = (event.target as Element).closest<HTMLButtonElement>('[data-media-toggle]');
+    const key = toggle?.dataset.mediaToggle;
     if (!toggle || !key) return;
     const paused = toggle.getAttribute('aria-pressed') !== 'true';
     toggle.setAttribute('aria-pressed', String(paused));
     for (const image of document.querySelectorAll<HTMLImageElement>('img[data-gif]')) {
       if (image.dataset.gif !== key) continue;
       image.src = paused ? key : (image.dataset.animated ?? image.src);
+    }
+    for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-loop]')) {
+      if (video.dataset.loop !== key) continue;
+      if (paused) video.dataset.paused = '';
+      else delete video.dataset.paused;
+      update(video);
     }
   });
 </script>
@@ -186,7 +226,10 @@ const shown = await Promise.all(
     width: 100%;
     cursor: zoom-in;
   }
-  /* A GIF and its pause button: the button sits in the corner of the image, always in sight. */
+  /*
+   * A GIF or a loop and its pause button: the button sits in the corner of the image, always in
+   * sight.
+   */
   .animated {
     position: relative;
   }
