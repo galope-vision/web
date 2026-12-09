@@ -49,6 +49,16 @@ export interface CollageItem {
   label?: string;
   /** Its position in the full-screen viewer (Viewer.astro), on a project page. */
   viewer?: number;
+  /**
+   * A loop (LoopVideo.astro) rather than a photo: the file's URL and name. `image` is then its
+   * poster, which gives the cell its shape and shows until the video plays.
+   */
+  loop?: { src: string; file: string };
+  /**
+   * The name of the pause button a GIF or a loop gets, on a project page. Without it the image
+   * gets none (the per-project collages of the list, which only show while a row is pointed at).
+   */
+  pause?: string;
 }
 
 /** Where one image ends up, in percentages of the collage box. */

@@ -50,7 +50,7 @@ const generalSeed = projects.map(({ slug }) => slug).join('-');
   <div class="collages">
     <Collage items={covers} seed={generalSeed} priority covers />
     {projects.map((project) => (
-      <div class="swap" data-slug={project.slug}>
+      <div class="swap" data-slug={project.slug} data-offstage>
         <template>
           <Collage items={collageItems(project)} seed={collageSeed(project)} />
         </template>
@@ -109,11 +109,18 @@ const generalSeed = projects.map(({ slug }) => slug).join('-');
         swap.append(collage);
         template.remove();
       }
-      for (const [key, element] of swaps) element.classList.toggle('is-visible', key === slug);
+      for (const [key, element] of swaps) {
+        element.classList.toggle('is-visible', key === slug);
+        /* Its loops play only while it shows (src/scripts/loops.ts). */
+        element.toggleAttribute('data-offstage', key !== slug);
+      }
     }
 
     function clear(): void {
-      for (const element of swaps.values()) element.classList.remove('is-visible');
+      for (const element of swaps.values()) {
+        element.classList.remove('is-visible');
+        element.toggleAttribute('data-offstage', true);
+      }
     }
 
     for (const row of stage.querySelectorAll<HTMLElement>('.row')) {

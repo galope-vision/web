@@ -105,7 +105,7 @@ const photos = await Promise.all(
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  /** Whether the pause button of a GIF or a loop (ProjectSections.astro) has been pressed. */
+  /** Whether the pause button of a GIF or a loop (PauseButton.astro) has been pressed. */
   const isPaused = (key: string): boolean =>
     [...document.querySelectorAll<HTMLElement>('[data-media-toggle]')].some(
       (toggle) =>
