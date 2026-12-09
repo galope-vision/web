@@ -19,10 +19,12 @@ import ProjectPanel from './ProjectPanel.astro';
 import ProjectSections from './ProjectSections.astro';
 import Viewer from './Viewer.astro';
 import { t, type Locale } from '../lib/i18n';
-import { collageItems, collageSeed, galleryPhotos } from '../lib/content';
+import { collageItems, collageSeed } from '../lib/content';
+import { loopUrl } from '../lib/loops';
 import type { Project, ProjectPart } from '../lib/content';
 import type { GalleryPart } from '../lib/options';
 import type { SectionItem } from './ProjectSections.astro';
+import type { ViewerItem } from './Viewer.astro';
 import { sameVideo, videoSource } from '../lib/video';
 
 interface Props {
@@ -35,32 +37,39 @@ const { data } = project;
 const s = t(locale);
 
 /*
- * Every photo keeps its place among the gallery's photos, which is also its place in the
- * full-screen viewer: the collage (the first photos, in order) and the sections open the same
- * one. Videos are not in the viewer; they have a full screen of their own.
+ * Every photo and loop keeps its place among the gallery's photos and loops, which is also its
+ * place in the full-screen viewer: the collage and the sections open the same one. Videos are not
+ * in the viewer; they have a full screen of their own.
  *
  * The main video goes at the top (FeaturedVideo.astro) and is not repeated further down when it
  * is also in the gallery. A video with no title is called by its number among the videos.
  */
-const photos = galleryPhotos(data.gallery);
 const featured = data.featuredVideo;
-let photoCount = 0;
+let viewerCount = 0;
 let videoCount = 0;
 const items: SectionItem[] = data.gallery.flatMap((item): SectionItem[] => {
-  if (item.type === 'foto') return [{ ...item, viewer: photoCount++ }];
+  if (item.type === 'foto') return [{ ...item, viewer: viewerCount++ }];
+  if (item.type === 'loop') {
+    return [{ ...item, viewer: viewerCount++, src: loopUrl(project.slug, item.video) }];
+  }
   const source = videoSource(item.url);
   if (!source || (featured && sameVideo(source, featured.source))) return [];
   videoCount += 1;
   const name = item.title ?? `${data.title} — ${s('project.video')} ${videoCount}`;
   return [{ ...item, source, name }];
 });
+const viewable = items.filter((item): item is ViewerItem => item.type !== 'video');
 const inPart = (part: GalleryPart): SectionItem[] => items.filter((item) => item.part === part);
 const fotos = inPart('fotos');
 const videos = inPart('videos');
 const proceso = inPart('proceso');
-const collage = collageItems(project).map((item, index) =>
-  photos.length > 0 ? { ...item, viewer: index } : item,
-);
+
+/* The collage shows photos only, so its n-th image is the n-th photo, wherever that sits. */
+const photoViewer = viewable.flatMap((item) => (item.type === 'foto' ? [item.viewer] : []));
+const collage = collageItems(project).map((item, index) => {
+  const viewer = photoViewer[index];
+  return viewer === undefined ? item : { ...item, viewer };
+});
 
 /** A part with nothing in it gets no link, as the spec asks. */
 const parts: ProjectPart[] = [
@@ -83,7 +92,7 @@ const parts: ProjectPart[] = [
     <ProjectSections locale={locale} fotos={fotos} videos={videos} proceso={proceso} />
   </div>
 </div>
-<Viewer locale={locale} photos={photos} />
+<Viewer locale={locale} items={viewable} />
 
 <style>
   /*

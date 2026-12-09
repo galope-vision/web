@@ -56,14 +56,15 @@ src/content.config.ts  Zod schemas mirroring every CMS field
 src/styles/          tokens.css (ONLY place for colors/type/spacing/motion values), global.css
 src/components/      Header, LocaleSwitch, Dice, Logo, Placeholder, GoogleTagManager, Collage,
                      ProjectList, ProjectPanel, ProjectDetail, ProjectSections, VideoEmbed,
-                     FeaturedVideo, VideoFacade, GifImage, Viewer, …
+                     FeaturedVideo, VideoFacade, GifImage, LoopVideo, Viewer, …
 src/lib/             collage.ts (seeded layout), i18n.ts (locales, routes, dictionaries),
                      video.ts (what a pasted video link or embed code is),
                      content.ts (content per locale, Spanish fallback), options.ts (option keys),
                      tokens.ts (reads tokens.css for /estilos), entrance.ts (entrance animation values),
-                     gif.ts + stills.ts (animated GIFs and their still frames, ADR 0010)
+                     gif.ts + stills.ts (animated GIFs and their still frames, ADR 0010),
+                     loops.ts (the MP4/WebM files of Loop items, ADR 0011)
 src/integrations/    stills.ts (writes and serves the GIF still frames under /_stills/)
-src/scripts/         motion.ts
+src/scripts/         motion.ts, loops.ts (plays loops only while in sight)
 src/pages/           index, proyectos/index, proyectos/[slug], info, contacto, estilos, 404
                      en/ mirrors them in English (index, projects, info, contact)
 docs/                spec.md, adr/, cms-auth-setup.md, guia-carga.md (client guide, Spanish)
@@ -78,7 +79,8 @@ featuredVideo (optional {source: link or pasted embed code, title (optional), po
 image, not a GIF; required for a link that is not YouTube/Vimeo)}, read by `src/lib/video.ts`) ·
 gallery (list of items with `type`: foto {image (may be an animated GIF, ≤ 10 MB), part, focus: center|top|bottom|left|right,
 alt (required)} or video {url (YouTube/Vimeo, validated), title (optional), poster (optional, not a
-GIF), part}; part: fotos|videos|proceso) · collageSeed (number, default 0) · order (number) ·
+GIF), part}, or loop {video (an .mp4/.webm next to the entry, ≤ 8 MB), poster (required, not a
+GIF), part, focus, alt}; part: fotos|videos|proceso) · collageSeed (number, default 0) · order (number) ·
 inDice (bool) · visible (bool, default true) · date.
 Translated fields: quote, description, credit roles, alt texts, video titles (gallery and main). `group`, `type` and `categories` store
 keys whose ES/EN labels live in the code dictionary. Titles and names are not translated.

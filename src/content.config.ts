@@ -90,7 +90,7 @@ const proyectos = defineCollection({
         })
         .optional(),
       /*
-       * Photos and videos in one list, in the order the editor puts them (Sveltia `types`,
+       * Photos, loops and videos in one list, in the order the editor puts them (Sveltia `types`,
        * docs/plan-medios-mixtos.md § 3). `part` says which section each one goes to.
        */
       gallery: z
@@ -99,6 +99,19 @@ const proyectos = defineCollection({
             z.object({
               type: z.literal('foto'),
               image: image(),
+              part: z.enum(GALLERY_PARTS).default('fotos'),
+              focus: z.enum(FOCUS).default('center'),
+              alt: text,
+            }),
+            z.object({
+              type: z.literal('loop'),
+              /* A file next to the entry; src/lib/loops.ts finds it and checks its weight. */
+              video: z.string().regex(/^[^/]+\.(mp4|webm)$/i, 'Must be an .mp4 or .webm file'),
+              /*
+               * Required: it gives the collage the loop's proportions, shows while the video
+               * loads and with reduced motion, and is what a paused loop rests on.
+               */
+              poster: still(image),
               part: z.enum(GALLERY_PARTS).default('fotos'),
               focus: z.enum(FOCUS).default('center'),
               alt: text,

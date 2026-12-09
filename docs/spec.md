@@ -173,6 +173,11 @@ y el reproductor recién al hacer clic. El collage muestra como máximo 8 fotos;
 entran en el collage ni en el visor de pantalla completa. El video principal no se repite
 abajo.
 
+Un **loop** es un MP4 o WebM corto y sin sonido (hasta 8 MB), con una imagen fija obligatoria.
+Se reproduce solo mientras está en pantalla, se frena con su botón de pausa y, con movimiento
+reducido, se queda en la imagen fija. En el visor se ve con los controles del navegador. Por
+ahora no entra en el collage.
+
 Una foto puede ser un **GIF animado** (hasta 10 MB). Se publica como WebP animado, más liviano,
 y se mueve en el collage, en su sección y en el visor. En la sección lleva un botón de pausa,
 que lo frena en toda la página. Con movimiento reducido se ve su primer cuadro, quieto.
@@ -224,7 +229,7 @@ Marcados con 🌐: se traducen (i18n de Sveltia). El resto es igual en los dos i
 | `credits` | lista de `{ role 🌐, name, url? }` | `url` es opcional. Si está, tiene que ser una URL válida |
 | `cover` | imagen | Obligatorio |
 | `featuredVideo` | `{ source, title 🌐, poster }` | Opcional. `source`: un link `https` o el código para insertar (`<iframe src="…">`), del que solo se usa el `src`. `poster`: imagen, no GIF; obligatoria si el link no es de YouTube ni de Vimeo |
-| `gallery` | lista de elementos con `type`: `foto` `{ image, part, focus, alt 🌐 }` o `video` `{ url, title 🌐, poster, part }` | `part`: `fotos` \| `videos` \| `proceso` (por defecto `fotos` en una foto y `videos` en un video). `focus`: `center\|top\|bottom\|left\|right`. `alt` obligatorio. `url`: solo YouTube o Vimeo. `poster`: opcional, no GIF |
+| `gallery` | lista de elementos con `type`: `foto` `{ image, part, focus, alt 🌐 }`, `loop` `{ video, poster, part, focus, alt 🌐 }` o `video` `{ url, title 🌐, poster, part }` | `part`: `fotos` \| `videos` \| `proceso` (por defecto `fotos` en una foto y `videos` en un video). `focus`: `center\|top\|bottom\|left\|right`. `alt` obligatorio. `url`: solo YouTube o Vimeo. `video`: un `.mp4` o `.webm` al lado de la entrada, de hasta 8 MB. `poster`: obligatorio en un loop, opcional en un video, nunca un GIF |
 | `collageSeed` | número | Opcional, por defecto 0. Cambiarlo «mezcla» el collage (§ 7) |
 | `order` | número | |
 | `inDice` | booleano | Entra o no en el sorteo del dado |

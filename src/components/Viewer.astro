@@ -1,7 +1,7 @@
 ---
 /**
- * The full-screen viewer of a project page: any photo in the collage or in the Fotos and
- * Proceso sections opens here, over the whole window, and the arrows walk through the gallery's photos.
+ * The full-screen viewer of a project page: any photo or loop in the collage or in the sections
+ * opens here, over the whole window, and the arrows walk through the gallery's photos.
  *
  * It is a native `<dialog>` opened with `showModal()`, which brings for free what a viewer has
  * to get right: focus moves in and comes back to the photo that opened it, the page behind is
@@ -16,22 +16,38 @@ import { getImage } from 'astro:assets';
 import { gif } from '../lib/gif';
 import { STILL_MAX } from '../lib/stills';
 import { t, type Locale } from '../lib/i18n';
-import type { GalleryFoto } from '../lib/content';
+import type { SectionItem } from './ProjectSections.astro';
+
+/** A photo or a loop: what the viewer shows. Videos have a full screen of their own. */
+export type ViewerItem = Exclude<SectionItem, { type: 'video' }>;
 
 interface Props {
   locale: Locale;
-  /** The photos of the gallery, in order; the sections and the collage open them by index. */
-  photos: GalleryFoto[];
+  /** The photos and loops of the gallery, in order; the page opens them by `viewer` index. */
+  items: ViewerItem[];
 }
 
-const { locale, photos: gallery } = Astro.props;
+const { locale, items } = Astro.props;
 const s = t(locale);
 
 /** Two sizes, never wider than the original: Drive's copies come at 2000 px on the long side. */
 const WIDTHS = [1280, 2048];
 
 const photos = await Promise.all(
-  gallery.map(async ({ image, alt }) => {
+  items.map(async (item) => {
+    /*
+     * A loop opens as its video, with the browser's own controls, on its poster at the viewer's
+     * largest size until it plays.
+     */
+    if (item.type === 'loop') {
+      const poster = await getImage({
+        src: item.poster,
+        width: Math.min(STILL_MAX, item.poster.width),
+        format: 'webp',
+      });
+      return { src: poster.src, srcset: '', alt: item.alt, loop: item.src };
+    }
+    const { image, alt } = item;
     /* A GIF opens as its one animated WebP, at the viewer's largest size (src/lib/gif.ts). */
     const animated = await gif(image, STILL_MAX);
     if (animated) return { src: animated.src, srcset: '', alt, still: animated.still };
@@ -49,6 +65,8 @@ const photos = await Promise.all(
 {photos.length > 0 && (
   <dialog class="viewer" aria-label={s('viewer.label')} data-viewer>
     <img class="photo" alt="" sizes="100vw" data-viewer-image />
+    {/* Muted and looping like the page's, with controls: here it is being watched. */}
+    <video class="photo" controls muted loop playsinline hidden data-viewer-video></video>
     <div class="bar">
       <p class="count" data-viewer-count></p>
       <button type="button" class="close" data-viewer-close>
@@ -81,17 +99,23 @@ const photos = await Promise.all(
     alt: string;
     /** A GIF's still frame, shown with reduced motion or once the GIF has been paused. */
     still?: string;
+    /** A loop's video file; `src` is then its poster. */
+    loop?: string;
   }
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** Whether the pause button of a GIF or a loop (ProjectSections.astro) has been pressed. */
+  const isPaused = (key: string): boolean =>
+    [...document.querySelectorAll<HTMLElement>('[data-media-toggle]')].some(
+      (toggle) =>
+        toggle.dataset.mediaToggle === key && toggle.getAttribute('aria-pressed') === 'true',
+    );
 
   /** The address to show a photo at: a GIF's still when it must not move. */
   const source = (photo: Photo): string => {
     if (!photo.still) return photo.src;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const paused = [...document.querySelectorAll<HTMLElement>('[data-gif-toggle]')].some(
-      (toggle) =>
-        toggle.dataset.gifToggle === photo.still && toggle.getAttribute('aria-pressed') === 'true',
-    );
-    return reduced || paused ? photo.still : photo.src;
+    return reduced.matches || isPaused(photo.still) ? photo.still : photo.src;
   };
 
   /* How far a finger has to travel sideways before it counts as a swipe. */
@@ -99,17 +123,18 @@ const photos = await Promise.all(
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-viewer]');
   const image = dialog?.querySelector<HTMLImageElement>('[data-viewer-image]');
+  const video = dialog?.querySelector<HTMLVideoElement>('[data-viewer-video]');
   const count = dialog?.querySelector<HTMLElement>('[data-viewer-count]');
   const data = dialog?.querySelector('[data-viewer-photos]')?.textContent;
 
-  if (dialog && image && count && data) {
+  if (dialog && image && video && count && data) {
     const photos = JSON.parse(data) as Photo[];
     let current = 0;
 
     /* Asks the browser for a photo without showing it, so the next arrow finds it ready. */
     const warm = (index: number): void => {
       const photo = photos[(index + photos.length) % photos.length];
-      if (!photo) return;
+      if (!photo || photo.loop) return;
       const preload = new Image();
       preload.sizes = '100vw';
       preload.srcset = photo.srcset;
@@ -125,6 +150,24 @@ const photos = await Promise.all(
        * row by row. `decode()` also settles for a photo already on screen, so it never stays
        * hidden.
        */
+      /*
+       * A loop: the video takes the photo's place, and starts unless the visitor asked for
+       * reduced motion or paused it on the page. Its controls can still start it.
+       */
+      if (photo.loop) {
+        image.hidden = true;
+        video.hidden = false;
+        video.poster = photo.src;
+        video.src = photo.loop;
+        video.setAttribute('aria-label', photo.alt);
+        count.textContent = `${current + 1} / ${photos.length}`;
+        if (!reduced.matches && !isPaused(photo.loop)) video.play().catch(() => undefined);
+        return;
+      }
+      video.pause();
+      video.hidden = true;
+      video.removeAttribute('src');
+      image.hidden = false;
       image.dataset.loading = '';
       image.srcset = photo.srcset;
       image.src = source(photo);
@@ -156,6 +199,9 @@ const photos = await Promise.all(
       /* The dialog itself is the empty space around the photo: a click there closes. */
       else if (target === dialog || target.closest('[data-viewer-close]')) dialog.close();
     });
+
+    /* Nothing keeps playing behind a closed viewer. */
+    dialog.addEventListener('close', () => video.pause());
 
     dialog.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowRight') show(current + 1);
@@ -278,5 +324,10 @@ const photos = await Promise.all(
     from {
       opacity: 0;
     }
+  }
+
+  /* The image and the video take turns; `display` set above must not bring a hidden one back. */
+  .photo[hidden] {
+    display: none;
   }
 </style>

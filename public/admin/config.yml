@@ -218,6 +218,54 @@ collections:
                 widget: string
                 i18n: true
                 hint: Qué se ve en la imagen. Lo leen los lectores de pantalla.
+          # A short silent MP4 or WebM next to the entry (src/lib/loops.ts). 8 MB, as LOOP_MAX.
+          - name: loop
+            label: Loop (video corto, sin sonido)
+            summary: 'Loop · {{fields.alt}}'
+            fields:
+              - name: video
+                label: Archivo de video
+                widget: file
+                accept: video/mp4,video/webm,.mp4,.webm
+                hint: >-
+                  Un MP4 o WebM de pocos segundos, sin sonido, de hasta 8 MB. Se repite solo. Para
+                  algo más largo, usá un video de YouTube o Vimeo.
+                media_libraries:
+                  default:
+                    config:
+                      max_file_size: 8388608
+              - name: poster
+                label: Imagen fija
+                widget: image
+                accept: image/avif,image/jpeg,image/png,image/webp
+                hint: >-
+                  El primer cuadro del loop, o el que mejor lo represente. Se ve mientras carga y para
+                  quien prefiere menos movimiento. No puede ser un GIF.
+              - name: part
+                label: Sección
+                widget: select
+                default: fotos
+                hint: En qué parte de la página va.
+                options:
+                  - { label: Fotos, value: fotos }
+                  - { label: Vídeos, value: videos }
+                  - { label: Proceso, value: proceso }
+              - name: focus
+                label: Recorte
+                widget: select
+                default: center
+                hint: Qué parte del video se mantiene cuando se recorta.
+                options:
+                  - { label: Centro, value: center }
+                  - { label: Arriba, value: top }
+                  - { label: Abajo, value: bottom }
+                  - { label: Izquierda, value: left }
+                  - { label: Derecha, value: right }
+              - name: alt
+                label: Texto alternativo
+                widget: string
+                i18n: true
+                hint: Qué se ve en el loop. Lo leen los lectores de pantalla.
           - name: video
             label: Video de YouTube o Vimeo
             summary: 'Video · {{fields.title}}'
