@@ -9,6 +9,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { DEFAULT_LOCALE, type Locale } from './i18n';
 import type { CollageItem } from './collage';
+import { loopUrl } from './loops';
 import { GROUPS, type Group } from './options';
 
 const warned = new Set<string>();
@@ -179,9 +180,32 @@ export function excerpt(text: string, max = 155): string {
 }
 
 /**
- * The images a project puts in its collage: the photos of the gallery, in order, and the cover
- * when there are none yet, so a project still has something behind its name. Videos stay out:
- * an iframe cannot be cropped to a cell and weighs far more than a photo.
+ * How many loops a collage plays at once (decided 2026-12-04, docs/plan-medios-mixtos.md § 8):
+ * each one is a video decoding on a phone, next to the drift and the parallax. Further loops
+ * stay in their sections.
+ */
+export const MAX_COLLAGE_LOOPS = 3;
+
+/**
+ * What of a gallery goes into the collage, in order: the photos (GIFs included) and the first
+ * `MAX_COLLAGE_LOOPS` loops. YouTube and Vimeo videos stay out: an iframe cannot be cropped to a
+ * cell and weighs far more than a photo. Generic so the project page can run its own list
+ * through it and know which viewer entry each image of the collage opens.
+ */
+export function collageMedia<T extends { type: string }>(items: T[]): T[] {
+  let loops = 0;
+  return items.filter((item) => {
+    if (item.type === 'foto') return true;
+    if (item.type !== 'loop') return false;
+    loops += 1;
+    return loops <= MAX_COLLAGE_LOOPS;
+  });
+}
+
+/**
+ * The images a project puts in its collage (`collageMedia`), and the cover when there are none
+ * yet, so a project still has something behind its name. A loop is laid out by its poster,
+ * which is what shows until it plays.
  *
  * They carry no alt text. On a project page every one of them is listed again in the sections
  * below with its real alt; on the list, the names of the projects are the text and the collage
@@ -189,10 +213,13 @@ export function excerpt(text: string, max = 155): string {
  */
 export function collageItems(project: Project): CollageItem[] {
   const { gallery, cover } = project.data;
-  const photos = galleryPhotos(gallery);
-  if (photos.length > 0) {
-    return photos.map(({ image, focus }) => ({ image, alt: '', focus }));
-  }
+  const media = collageMedia(gallery).flatMap((item): CollageItem[] => {
+    if (item.type === 'foto') return [{ image: item.image, alt: '', focus: item.focus }];
+    if (item.type !== 'loop') return [];
+    const loop = { src: loopUrl(project.slug, item.video), file: item.video };
+    return [{ image: item.poster, alt: '', focus: item.focus, loop }];
+  });
+  if (media.length > 0) return media;
   return [{ image: cover, alt: '', focus: 'center' }];
 }
 

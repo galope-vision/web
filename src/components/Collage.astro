@@ -9,12 +9,18 @@
  * a single element per image serves every case, there is no layout JavaScript, and nothing
  * moves after paint.
  *
+ * A loop (LoopVideo.astro) takes a cell like a photo, laid out by its poster, and plays while
+ * the collage is on screen. A GIF or a loop that carries a `pause` name gets its pause button
+ * (PauseButton.astro) in the corner, shown on hover and focus, and always on a touch screen.
+ *
  * `alt` is the caller's call. On a project page the same photographs are listed again under the
  * collage with their real alt text, so there they come in empty and a screen reader hears each
  * one once.
  */
 import { Image } from 'astro:assets';
 import GifImage from './GifImage.astro';
+import LoopVideo from './LoopVideo.astro';
+import PauseButton from './PauseButton.astro';
 import { gif } from '../lib/gif';
 import { collage, type CollageImage, type CollageItem, type Placement } from '../lib/collage';
 
@@ -58,7 +64,9 @@ const positioned = items.flatMap((item, index) => {
  * An animated GIF is shown as one animated WebP at the widest a collage cell gets
  * (src/lib/gif.ts), instead of the three widths a photo is offered in.
  */
-const gifs = await Promise.all(positioned.map(({ item }) => gif(item.image, 960)));
+const gifs = await Promise.all(
+  positioned.map(({ item }) => (item.loop ? undefined : gif(item.image, 960))),
+);
 
 const round = (value: number): string => `${value.toFixed(3)}%`;
 
@@ -138,41 +146,71 @@ function drift(index: number): string {
       ].join('; ');
       const focus = `object-position: ${item.focus}`;
 
-      return item.href ? (
-        <a class="item link" href={item.href} aria-label={item.label} data-enter style={place}>
-          {animated ? (
-            <GifImage
-              class="photo"
-              gif={animated}
-              image={item.image}
-              alt=""
-              loading={first ? 'eager' : 'lazy'}
-              style={focus}
-            />
-          ) : (
-            <Image
-              class="photo"
-              src={item.image}
-              alt=""
-              widths={[320, 640, 960]}
-              sizes={sizes(wide, narrow, full)}
-              {...load}
-              style={focus}
-            />
-          )}
-        </a>
-      ) : animated ? (
-        <GifImage
-          class="item"
-          data-enter
-          data-viewer-open={item.viewer}
-          gif={animated}
-          image={item.image}
-          alt={item.alt}
-          loading={first ? 'eager' : 'lazy'}
-          style={`${place}; ${focus}`}
-        />
-      ) : (
+      if (item.href) {
+        return (
+          <a class="item link" href={item.href} aria-label={item.label} data-enter style={place}>
+            {animated ? (
+              <GifImage
+                class="photo"
+                gif={animated}
+                image={item.image}
+                alt=""
+                loading={first ? 'eager' : 'lazy'}
+                style={focus}
+              />
+            ) : (
+              <Image
+                class="photo"
+                src={item.image}
+                alt=""
+                widths={[320, 640, 960]}
+                sizes={sizes(wide, narrow, full)}
+                {...load}
+                style={focus}
+              />
+            )}
+          </a>
+        );
+      }
+
+      /*
+       * A GIF or a loop sits in a box of its own, which takes the placement and the motion, so
+       * its pause button can sit in the corner without being part of the image.
+       */
+      if (animated || item.loop) {
+        const media = animated ? animated.still : item.loop?.src;
+        return (
+          <div class="item moving" data-enter style={place}>
+            {item.loop ? (
+              <LoopVideo
+                class="photo"
+                data-viewer-open={item.viewer}
+                src={item.loop.src}
+                file={item.loop.file}
+                poster={item.image}
+                width={960}
+                focus={item.focus}
+                alt={item.alt}
+              />
+            ) : (
+              animated && (
+                <GifImage
+                  class="photo"
+                  data-viewer-open={item.viewer}
+                  gif={animated}
+                  image={item.image}
+                  alt={item.alt}
+                  loading={first ? 'eager' : 'lazy'}
+                  style={focus}
+                />
+              )
+            )}
+            {item.pause && media && <PauseButton media={media} label={item.pause} />}
+          </div>
+        );
+      }
+
+      return (
         <Image
           class="item"
           data-enter
@@ -248,6 +286,23 @@ function drift(index: number): string {
      * never jumps at the end of a loop.
      */
     animation: drift var(--drift-duration) var(--drift-delay) ease-in-out infinite alternate;
+  }
+
+  /*
+   * The pause button of a GIF or a loop shows when the image is pointed at or something in it
+   * has focus, so the collage does not wear a row of buttons. A touch screen cannot point, so
+   * there it is always shown.
+   */
+  @media (hover: hover) {
+    .moving > :global(.pause) {
+      opacity: 0;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .moving:hover > :global(.pause),
+    .moving:focus-within > :global(.pause) {
+      opacity: 1;
+    }
   }
 
   @keyframes drift {

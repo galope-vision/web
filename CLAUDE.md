@@ -56,7 +56,7 @@ src/content.config.ts  Zod schemas mirroring every CMS field
 src/styles/          tokens.css (ONLY place for colors/type/spacing/motion values), global.css
 src/components/      Header, LocaleSwitch, Dice, Logo, Placeholder, GoogleTagManager, Collage,
                      ProjectList, ProjectPanel, ProjectDetail, ProjectSections, VideoEmbed,
-                     FeaturedVideo, VideoFacade, GifImage, LoopVideo, Viewer, …
+                     FeaturedVideo, VideoFacade, GifImage, LoopVideo, PauseButton, Viewer, …
 src/lib/             collage.ts (seeded layout), i18n.ts (locales, routes, dictionaries),
                      video.ts (what a pasted video link or embed code is),
                      content.ts (content per locale, Spanish fallback), options.ts (option keys),
@@ -128,8 +128,9 @@ Seeded, constrained random layout computed at build time (`src/lib/collage.ts`),
   out full (the «PROYECTOS» page of the Figma).
 - Seed = slug + `collageSeed` (same project → same collage; editors bump `collageSeed` to reshuffle).
 - If no seed meets the constraints, fall back to the fixed Figma composition. Never ship a broken collage.
-- Max 8 photos (from `gallery`, in order; videos never enter the collage); the rest only appear in
-  the Fotos/Vídeos/Proceso sections.
+- Max 8 images (photos, GIFs included, and at most 3 loops, from `gallery`, in order; a loop is laid
+  out by its poster; YouTube/Vimeo videos never enter the collage); the rest only appear in the
+  Fotos/Vídeos/Proceso sections. A GIF or a loop gets a pause button (on hover/focus, always on touch).
 - `object-fit: cover`, `object-position` from `focus`.
 
 ## Motion rules

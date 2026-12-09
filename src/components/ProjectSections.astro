@@ -12,6 +12,7 @@
 import { Image } from 'astro:assets';
 import GifImage from './GifImage.astro';
 import LoopVideo from './LoopVideo.astro';
+import PauseButton from './PauseButton.astro';
 import VideoFacade from './VideoFacade.astro';
 import { gif } from '../lib/gif';
 import { t, type Locale } from '../lib/i18n';
@@ -80,15 +81,7 @@ const shown = await Promise.all(
               >
                 <GifImage class="image" gif={item.gif} image={item.image} alt="" loading="lazy" />
               </button>
-              <button
-                type="button"
-                class="pause"
-                data-media-toggle={item.gif.still}
-                aria-pressed="false"
-                aria-label={`${s('media.pause')}: ${item.alt}`}
-              >
-                <span class="pause-icon" aria-hidden="true" />
-              </button>
+              <PauseButton media={item.gif.still} label={`${s('media.pause')}: ${item.alt}`} />
             </div>
           ) : (
             <button
@@ -126,15 +119,7 @@ const shown = await Promise.all(
                 alt=""
               />
             </button>
-            <button
-              type="button"
-              class="pause"
-              data-media-toggle={item.src}
-              aria-pressed="false"
-              aria-label={`${s('media.pause')}: ${item.alt}`}
-            >
-              <span class="pause-icon" aria-hidden="true" />
-            </button>
+            <PauseButton media={item.src} label={`${s('media.pause')}: ${item.alt}`} />
           </div>
         ) : (
           <div class="video" data-enter>
@@ -151,34 +136,6 @@ const shown = await Promise.all(
     </div>
   </section>
 ))}
-
-<script>
-  import { update } from '../scripts/loops';
-
-  /*
-   * A GIF or a loop moves on its own, so it can be paused (WCAG 2.2.2). The button pauses every
-   * copy of it on the page — this one, the collage's, the viewer's: a GIF is pointed at its still
-   * frame (GifImage.astro) and back, a loop is held (src/scripts/loops.ts). With reduced motion
-   * asked for nothing moves, whatever the button says, and the button is hidden.
-   */
-  document.addEventListener('click', (event) => {
-    const toggle = (event.target as Element).closest<HTMLButtonElement>('[data-media-toggle]');
-    const key = toggle?.dataset.mediaToggle;
-    if (!toggle || !key) return;
-    const paused = toggle.getAttribute('aria-pressed') !== 'true';
-    toggle.setAttribute('aria-pressed', String(paused));
-    for (const image of document.querySelectorAll<HTMLImageElement>('img[data-gif]')) {
-      if (image.dataset.gif !== key) continue;
-      image.src = paused ? key : (image.dataset.animated ?? image.src);
-    }
-    for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-loop]')) {
-      if (video.dataset.loop !== key) continue;
-      if (paused) video.dataset.paused = '';
-      else delete video.dataset.paused;
-      update(video);
-    }
-  });
-</script>
 
 <style>
   .section {
@@ -226,44 +183,8 @@ const shown = await Promise.all(
     width: 100%;
     cursor: zoom-in;
   }
-  /*
-   * A GIF or a loop and its pause button: the button sits in the corner of the image, always in
-   * sight.
-   */
+  /* A GIF or a loop holds its pause button (PauseButton.astro) in a corner, always in sight. */
   .animated {
     position: relative;
-  }
-
-  .pause {
-    position: absolute;
-    right: var(--space-1);
-    bottom: var(--space-1);
-    display: grid;
-    place-items: center;
-    width: var(--space-3);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
-    color: var(--color-text);
-  }
-
-  /* Two bars while it plays (press to pause), a triangle once paused (press to play). */
-  .pause-icon {
-    width: 40%;
-    height: 40%;
-    border-inline: var(--space-halo) solid currentcolor;
-  }
-
-  .pause[aria-pressed='true'] .pause-icon {
-    border: 0;
-    background-color: currentcolor;
-    clip-path: polygon(15% 0, 100% 50%, 15% 100%);
-  }
-
-  /* Nothing moves with reduced motion, so there is nothing to pause. */
-  @media (prefers-reduced-motion: reduce) {
-    .pause {
-      display: none;
-    }
   }
 </style>

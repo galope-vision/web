@@ -1,0 +1,90 @@
+---
+/**
+ * The pause button of a GIF or a loop: they move on their own, so they can be paused (WCAG
+ * 2.2.2, decided 2026-12-04: one button per GIF or loop). It sits in the corner of its image,
+ * so whatever holds it has to be positioned.
+ *
+ * It pauses every copy of the same GIF or loop on the page — the collage's, the section's, the
+ * viewer's — and every button for it shows the same state: a GIF is pointed at its still frame
+ * (GifImage.astro) and back, a loop is held (src/scripts/loops.ts). With reduced motion asked
+ * for nothing moves, whatever the button says, so the button is hidden.
+ */
+interface Props {
+  /** The GIF's still frame or the loop's file URL: what names it on the page. */
+  media: string;
+  /** The button's accessible name: "Pausar: " and the alt text. */
+  label: string;
+}
+
+const { media, label } = Astro.props;
+---
+
+<button
+  type="button"
+  class="pause"
+  data-media-toggle={media}
+  aria-pressed="false"
+  aria-label={label}
+>
+  <span class="pause-icon" aria-hidden="true"></span>
+</button>
+
+<script>
+  import { update } from '../scripts/loops';
+
+  document.addEventListener('click', (event) => {
+    const toggle = (event.target as Element).closest<HTMLButtonElement>('[data-media-toggle]');
+    const key = toggle?.dataset.mediaToggle;
+    if (!toggle || !key) return;
+    const paused = toggle.getAttribute('aria-pressed') !== 'true';
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-media-toggle]')) {
+      if (button.dataset.mediaToggle === key) button.setAttribute('aria-pressed', String(paused));
+    }
+    for (const image of document.querySelectorAll<HTMLImageElement>('img[data-gif]')) {
+      if (image.dataset.gif !== key) continue;
+      image.src = paused ? key : (image.dataset.animated ?? image.src);
+    }
+    for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-loop]')) {
+      if (video.dataset.loop !== key) continue;
+      if (paused) video.dataset.paused = '';
+      else delete video.dataset.paused;
+      update(video);
+    }
+  });
+</script>
+
+<style>
+  .pause {
+    position: absolute;
+    right: var(--space-1);
+    bottom: var(--space-1);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--space-3);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    color: var(--color-text);
+  }
+
+  /* Two bars while it plays (press to pause), a triangle once paused (press to play). */
+  .pause-icon {
+    width: 40%;
+    height: 40%;
+    border-inline: var(--space-halo) solid currentcolor;
+  }
+
+  .pause[aria-pressed='true'] .pause-icon {
+    border: 0;
+    background-color: currentcolor;
+    clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+  }
+
+  /* Nothing moves with reduced motion, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) {
+    .pause {
+      display: none;
+    }
+  }
+</style>

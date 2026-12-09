@@ -7,8 +7,8 @@
  * and the collage with the sections under it on the right, as in the Figma — the photos never
  * go under the text. Pinning the panel is what keeps "Partes del proyecto" in view, so the part
  * being read can be marked in it (ProjectPanel.astro). Below 48rem everything is one column:
- * the panel, the collage, the sections. The collage takes the first 8 photos of the gallery in
- * order; the rest, and every video, appear only in the sections.
+ * the panel, the collage, the sections. The collage takes the first 8 photos and loops of the
+ * gallery in order, 3 loops at most; the rest, and every video, appear only in the sections.
  *
  * Which parts exist is worked out once, here, so the links in the panel and the sections below
  * can never disagree about whether a part is empty.
@@ -19,7 +19,7 @@ import ProjectPanel from './ProjectPanel.astro';
 import ProjectSections from './ProjectSections.astro';
 import Viewer from './Viewer.astro';
 import { t, type Locale } from '../lib/i18n';
-import { collageItems, collageSeed } from '../lib/content';
+import { collageItems, collageMedia, collageSeed } from '../lib/content';
 import { loopUrl } from '../lib/loops';
 import type { Project, ProjectPart } from '../lib/content';
 import type { GalleryPart } from '../lib/options';
@@ -64,11 +64,21 @@ const fotos = inPart('fotos');
 const videos = inPart('videos');
 const proceso = inPart('proceso');
 
-/* The collage shows photos only, so its n-th image is the n-th photo, wherever that sits. */
-const photoViewer = viewable.flatMap((item) => (item.type === 'foto' ? [item.viewer] : []));
+/*
+ * The collage shows the photos and the first loops (`collageMedia`), so running the viewer's
+ * list through the same filter gives each image of the collage the viewer entry it opens, and
+ * the name of its pause button.
+ */
+const shown = collageMedia(viewable);
 const collage = collageItems(project).map((item, index) => {
-  const viewer = photoViewer[index];
-  return viewer === undefined ? item : { ...item, viewer };
+  const entry = shown[index];
+  if (!entry) return item;
+  const animated = entry.type === 'loop' || entry.image.format === 'gif';
+  return {
+    ...item,
+    viewer: entry.viewer,
+    ...(animated ? { pause: `${s('media.pause')}: ${entry.alt}` } : {}),
+  };
 });
 
 /** A part with nothing in it gets no link, as the spec asks. */

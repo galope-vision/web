@@ -169,18 +169,21 @@ para ellos, y nunca es más alto que la pantalla. Se ve así:
 Debajo del collage van las secciones **Fotos**, **Vídeos** y **Proceso**. Cada elemento de la
 galería —foto o video— va a la sección que dice su `part`, en el orden de la galería, así que
 una sección puede mezclar fotos y videos. Los videos se ven como el principal: miniatura con ▶,
-y el reproductor recién al hacer clic. El collage muestra como máximo 8 fotos; los videos no
-entran en el collage ni en el visor de pantalla completa. El video principal no se repite
+y el reproductor recién al hacer clic. El collage muestra como máximo 8 imágenes: las fotos y
+hasta 3 loops, en el orden de la galería; los videos de YouTube o Vimeo no entran en el collage
+ni en el visor de pantalla completa. El video principal no se repite
 abajo.
 
 Un **loop** es un MP4 o WebM corto y sin sonido (hasta 8 MB), con una imagen fija obligatoria.
 Se reproduce solo mientras está en pantalla, se frena con su botón de pausa y, con movimiento
-reducido, se queda en la imagen fija. En el visor se ve con los controles del navegador. Por
-ahora no entra en el collage.
+reducido, se queda en la imagen fija. En el visor se ve con los controles del navegador. En el
+collage ocupa el lugar que le da la forma de su imagen fija; entran los 3 primeros de la
+galería, y el resto se ve solo en su sección.
 
 Una foto puede ser un **GIF animado** (hasta 10 MB). Se publica como WebP animado, más liviano,
-y se mueve en el collage, en su sección y en el visor. En la sección lleva un botón de pausa,
-que lo frena en toda la página. Con movimiento reducido se ve su primer cuadro, quieto.
+y se mueve en el collage, en su sección y en el visor. Un GIF o un loop lleva un botón de pausa,
+que lo frena en toda la página: siempre visible en su sección y, en el collage, al pasar el
+mouse o llegar con el teclado (en una pantalla táctil, siempre). Con movimiento reducido se ve su primer cuadro, quieto.
 
 El «conteo» que se muestra (imágenes + videos), si se usa, **se calcula** y no se guarda.
 
