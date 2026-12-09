@@ -183,7 +183,16 @@ collections:
             label: Foto
             summary: 'Foto · {{fields.alt}}'
             fields:
-              - { name: image, label: Imagen, widget: image }
+              # A GIF is published as an animated WebP (src/lib/gif.ts). 10 MB, as GIF_MAX in
+              # src/lib/stills.ts.
+              - name: image
+                label: Imagen o GIF
+                widget: image
+                hint: Puede ser un GIF animado, de hasta 10 MB.
+                media_libraries:
+                  default:
+                    config:
+                      max_file_size: 10485760
               - name: part
                 label: Sección
                 widget: select
