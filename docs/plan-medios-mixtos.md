@@ -1,8 +1,8 @@
 # Plan: fotos, loops y videos mezclados en un proyecto
 
 - Estado: **aprobada** por Caro el 2026-12-04. Faltan las respuestas de Galope (§ 8, 1–5).
-- Avance (2026-12-09): pasos 0–2 hechos (#83, #84, #85). Paso 3 en #86 (GIF) y #88 (Loop); paso 4 en
-  #89 (loops en el collage), apilados en ese orden y esperando revisión. Falta el paso 5.
+- Avance (2026-12-09): pasos 0–4 hechos (#83, #84, #85, #86 GIF, #88 Loop, #89 loops en el
+  collage). Falta el paso 5.
   Las decisiones 6–11 ya están tomadas.
 - Fecha: 2026-12-02
 - Origen: reunión con Galope del 2026-12-02 («nice to have»). Caso de referencia: el proyecto
