@@ -4,7 +4,9 @@ group: Vitalicio
 type: videoclip
 categories:
   - videoclip
-description: 'Texto provisorio: faltan la descripción y los créditos.'
+description: |-
+  "Vitalicio". 
+  Videoclip realizado en Buenos Aires, con la participación actoral de Gustavo Garzón.
 cover: foto-16.jpg
 gallery:
   - type: foto
