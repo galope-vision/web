@@ -5,11 +5,7 @@ type: videoclip
 categories:
   - videoclip
   - visualizer
-description:
-  Milo J's second album, which Galope worked on from the very start. Together with BRBR, they
-  made the 7 music videos and 7 visualizers that make up the album. Its visual world was built in Santiago
-  del Estero, with Violeta Capasso and Monty Kaplan on photography, Adrián Romero on graphic design and
-  Javier Unknos on the project's typography.
+description: Milo J's second album, which Galope worked on from the very start. Together with BRBR, they made the 7 music videos and 7 visualizers that make up the album. Its visual world was built in Santiago del Estero, with Violeta Capasso and Monty Kaplan on photography, Adrián Romero on graphic design and Javier Unknos on the project's typography.
 credits:
   - role: Audiovisual direction
     name: Nacho A. Villar (BRBR)
@@ -24,134 +20,155 @@ credits:
 cover: portada.jpg
 gallery:
   - type: foto
+    image: foto-16.jpg
+    part: fotos
+    focus: center
+    alt: A gold tooth on black soil
+  - type: foto
+    image: foto-5.jpg
+    part: fotos
+    focus: center
+    alt: A boy from behind in a field, in black and white
+  - type: foto
+    image: foto-3.jpg
+    part: fotos
+    focus: center
+    alt: Milo J at the computer, looking at the camera
+  - type: foto
+    image: foto-14.jpg
+    part: fotos
+    focus: center
+    alt: Front portrait with gold teeth and a white turtleneck
+  - type: foto
     image: foto-1.jpg
     part: fotos
+    focus: center
     alt: A violinist and Milo J recording in a white studio
   - type: foto
     image: foto-2.jpg
     part: fotos
+    focus: center
     alt: Musicians talking in the studio, one holding a guitar
-  - type: foto
-    image: foto-3.jpg
-    part: fotos
-    alt: Milo J at the computer, looking at the camera
   - type: foto
     image: foto-4.jpg
     part: fotos
+    focus: center
     alt: A hole in the ground
-  - type: foto
-    image: foto-5.jpg
-    part: fotos
-    alt: A boy from behind in a field, in black and white
   - type: foto
     image: foto-6.jpg
     part: fotos
+    focus: center
     alt: An abandoned Santiago del Estero billboard among the weeds
   - type: foto
     image: foto-7.jpg
     part: fotos
+    focus: center
     alt: Portrait of Milo J in a black jacket on a light background
   - type: foto
     image: foto-8.jpg
     part: fotos
+    focus: center
     alt: A group of gauchos posing by a corral
   - type: foto
     image: foto-9.jpg
     part: fotos
+    focus: center
     alt: 'Back cover of the album: a face with handwritten phrases'
   - type: foto
     image: foto-10.jpg
     part: fotos
+    focus: center
     alt: 'Album cover: close-up of a mouth with a gold tooth'
   - type: foto
     image: foto-11.jpg
     part: fotos
+    focus: center
     alt: A blurred portrait in a cemetery
   - type: foto
     image: foto-12.jpg
     part: fotos
+    focus: center
     alt: Musicians recording in a white studio
   - type: foto
     image: foto-13.jpg
     part: fotos
+    focus: center
     alt: Musicians resting in the studio
-  - type: foto
-    image: foto-14.jpg
-    part: fotos
-    alt: Front portrait with gold teeth and a white turtleneck
   - type: foto
     image: foto-15.jpg
     part: fotos
+    focus: center
     alt: A boy seen from behind by a white cloth
-  - type: foto
-    image: foto-16.jpg
-    part: fotos
-    alt: A gold tooth on black soil
   - type: foto
     image: foto-17.jpg
     part: fotos
+    focus: center
     alt: Bushes in a sepia landscape
   - type: foto
     image: foto-18.jpg
     part: fotos
+    focus: center
     alt: A shirtless boy on a dirt road
   - type: foto
     image: foto-19.jpg
     part: fotos
+    focus: center
     alt: A silhouette in a field at dusk
   - type: foto
     image: proceso-1.jpg
     part: proceso
+    focus: center
     alt: Poster with the album title over a hand
   - type: foto
     image: proceso-2.jpg
     part: proceso
+    focus: center
     alt: Metal ex-voto with engraved initials
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=9GCyD6HexgM
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=Lg2UXs9SDx4
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=2ezVj9wLr5U
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=dKVYuxTTmmA
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=7WBy2u9epeM
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=fK7cGwZqWaM
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=-chPyyuAMLI
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=kaX4bwL6UlM
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=k6DePaKr-7g
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=Zwggkz3z6SY
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=aRk5vAI9xHc
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=eKX1uoKDDaI
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=brrkTawr0n4
-    part: videos
   - type: video
+    part: videos
     url: https://www.youtube.com/watch?v=ObMo7H8CZRg
-    part: videos
   - type: video
-    url: https://www.youtube.com/watch?v=PkU5_6_KGps
     part: videos
+    url: https://www.youtube.com/watch?v=PkU5_6_KGps
 collageSeed: 0
 order: 1
 inDice: true
