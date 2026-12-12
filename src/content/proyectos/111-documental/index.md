@@ -4,7 +4,7 @@ group: '111'
 type: documental
 categories:
   - documental
-description: 'Tras la cobertura del proceso creativo de «111», Galope arma un documental donde se muestra a Milo J junto a Evlay en el estudio: «111, esa parte que no se toca».'
+description: Documental sobre el proceso de creación del primer disco de estudio de Milo J, publicado el 30 de noviembre de 2023.
 credits:
   - role: Dirección audiovisual
     name: Galope
