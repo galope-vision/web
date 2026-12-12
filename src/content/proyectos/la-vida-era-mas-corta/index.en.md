@@ -20,6 +20,26 @@ credits:
 cover: portada.jpg
 gallery:
   - type: foto
+    image: foto-16.jpg
+    part: fotos
+    focus: center
+    alt: A gold tooth on black soil
+  - type: foto
+    image: foto-5.jpg
+    part: fotos
+    focus: center
+    alt: A boy from behind in a field, in black and white
+  - type: foto
+    image: foto-3.jpg
+    part: fotos
+    focus: center
+    alt: Milo J at the computer, looking at the camera
+  - type: foto
+    image: foto-14.jpg
+    part: fotos
+    focus: center
+    alt: Front portrait with gold teeth and a white turtleneck
+  - type: foto
     image: foto-1.jpg
     part: fotos
     focus: center
@@ -30,20 +50,10 @@ gallery:
     focus: center
     alt: Musicians talking in the studio, one holding a guitar
   - type: foto
-    image: foto-3.jpg
-    part: fotos
-    focus: center
-    alt: Milo J at the computer, looking at the camera
-  - type: foto
     image: foto-4.jpg
     part: fotos
     focus: center
     alt: A hole in the ground
-  - type: foto
-    image: foto-5.jpg
-    part: fotos
-    focus: center
-    alt: A boy from behind in a field, in black and white
   - type: foto
     image: foto-6.jpg
     part: fotos
@@ -85,20 +95,10 @@ gallery:
     focus: center
     alt: Musicians resting in the studio
   - type: foto
-    image: foto-14.jpg
-    part: fotos
-    focus: center
-    alt: Front portrait with gold teeth and a white turtleneck
-  - type: foto
     image: foto-15.jpg
     part: fotos
     focus: center
     alt: A boy seen from behind by a white cloth
-  - type: foto
-    image: foto-16.jpg
-    part: fotos
-    focus: center
-    alt: A gold tooth on black soil
   - type: foto
     image: foto-17.jpg
     part: fotos

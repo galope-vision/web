@@ -24,6 +24,26 @@ credits:
 cover: portada.jpg
 gallery:
   - type: foto
+    image: foto-16.jpg
+    part: fotos
+    focus: center
+    alt: Un diente de oro sobre tierra negra
+  - type: foto
+    image: foto-5.jpg
+    part: fotos
+    focus: center
+    alt: Un chico de espaldas en un campo, en blanco y negro
+  - type: foto
+    image: foto-3.jpg
+    part: fotos
+    focus: center
+    alt: Milo J frente a la computadora, mirando a cámara
+  - type: foto
+    image: foto-14.jpg
+    part: fotos
+    focus: center
+    alt: Retrato de frente con dientes de oro y polera blanca
+  - type: foto
     image: foto-1.jpg
     part: fotos
     focus: center
@@ -34,20 +54,10 @@ gallery:
     focus: center
     alt: Músicos charlando en el estudio, uno con una guitarra
   - type: foto
-    image: foto-3.jpg
-    part: fotos
-    focus: center
-    alt: Milo J frente a la computadora, mirando a cámara
-  - type: foto
     image: foto-4.jpg
     part: fotos
     focus: center
     alt: Un pozo en la tierra
-  - type: foto
-    image: foto-5.jpg
-    part: fotos
-    focus: center
-    alt: Un chico de espaldas en un campo, en blanco y negro
   - type: foto
     image: foto-6.jpg
     part: fotos
@@ -89,20 +99,10 @@ gallery:
     focus: center
     alt: Músicos descansando en el estudio
   - type: foto
-    image: foto-14.jpg
-    part: fotos
-    focus: center
-    alt: Retrato de frente con dientes de oro y polera blanca
-  - type: foto
     image: foto-15.jpg
     part: fotos
     focus: center
     alt: Un chico de espaldas frente a una tela blanca
-  - type: foto
-    image: foto-16.jpg
-    part: fotos
-    focus: center
-    alt: Un diente de oro sobre tierra negra
   - type: foto
     image: foto-17.jpg
     part: fotos
