@@ -4,7 +4,7 @@ group: Penas de antaño
 type: diseno-grafico
 categories:
   - diseno-grafico
-description: 'Texto provisorio: faltan la descripción y los créditos.'
+description: Video realizado con grabaciones documentales de la vida íntima de Milo J filmado en 2023. Cuenta con la intervención gráfica llevada a cabo por el estudio de diseño "Los caballos". Fue uno de los primeros trabajos que realizamos con el artista.
 cover: foto-18.jpg
 gallery:
   - type: foto
