@@ -19,7 +19,13 @@
  * JavaScript there is no swap at all: the general collage and the list work as they are.
  */
 import Collage from './Collage.astro';
-import { collageItems, collageSeed, groupProjects, type Project } from '../lib/content';
+import {
+  collageItems,
+  collageSeed,
+  getGroupOrder,
+  groupProjects,
+  type Project,
+} from '../lib/content';
 import { localePath, typeLabel, type Locale } from '../lib/i18n';
 
 interface Props {
@@ -28,7 +34,7 @@ interface Props {
 }
 
 const { locale, projects } = Astro.props;
-const groups = groupProjects(projects);
+const groups = groupProjects(projects, await getGroupOrder());
 
 /**
  * The general collage: one cover per project, in the order the list shows them. Each cover is

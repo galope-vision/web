@@ -219,4 +219,28 @@ const homeEn = defineCollection({
   }),
 });
 
-export const collections = { proyectos, proyectosEn, general, generalEn, home, homeEn };
+/**
+ * `ajustes/proyectos.yml`: the order of the groups on the projects list. Only the Spanish file is
+ * read; the CMS writes the same list to `proyectos.en.yml` (`i18n: duplicate`).
+ */
+const listado = defineCollection({
+  loader: settingsLoader('proyectos'),
+  schema: z.object({
+    groupOrder: z
+      .array(z.enum(GROUPS))
+      .default([])
+      .refine((groups) => new Set(groups).size === groups.length, {
+        message: 'A group appears more than once in the group order',
+      }),
+  }),
+});
+
+export const collections = {
+  proyectos,
+  proyectosEn,
+  general,
+  generalEn,
+  home,
+  homeEn,
+  listado,
+};
