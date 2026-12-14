@@ -17,7 +17,7 @@ The client must be able to publish content on their own, with no developer invol
 
 - **Astro** (latest stable), TypeScript `strict`, static output only (`output: 'static'`).
 - **Sveltia CMS** (Decap-compatible, Git-based) at `/admin`, loaded from CDN. GitHub backend,
-  `publish_mode: editorial_workflow` (drafts live in `cms/*` branches). Publishing merges the
+  `publish_mode: editorial_workflow` (drafts live in `cms/*` branches). Publishing squash-merges the
   draft's PR; when CI is still running, the CMS turns on auto-merge and waits, so the
   repository needs "Allow auto-merge" enabled.
 - **Auth**: Cloudflare Worker running `sveltia-cms-auth` (GitHub OAuth App owned by Galope).
