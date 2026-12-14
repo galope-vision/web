@@ -155,15 +155,28 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
 }
 
 /**
- * Projects split into groups. The groups come out in the order their options are declared in
- * `src/lib/options.ts`, which is the order the CMS shows them in — what the spec asks for.
- * A group with no visible project is left out rather than rendered empty.
+ * The order editors gave the groups in Ajustes › Listado de proyectos (`ajustes/proyectos.yml`).
+ * Empty when the file is missing, which leaves the order of `src/lib/options.ts`.
  */
-export function groupProjects(projects: Project[]): ProjectGroup[] {
-  return GROUPS.map((group) => ({
-    group,
-    projects: projects.filter((project) => project.data.group === group),
-  })).filter(({ projects: inGroup }) => inGroup.length > 0);
+export async function getGroupOrder(): Promise<readonly Group[]> {
+  const [entry] = await getCollection('listado');
+  return entry?.data.groupOrder ?? [];
+}
+
+/**
+ * Projects split into groups. The groups come out in `order` (from `getGroupOrder`); any group
+ * it leaves out follows in the order of `src/lib/options.ts`, so a new group is listed at the
+ * end until an editor places it. A group with no visible project is left out rather than
+ * rendered empty.
+ */
+export function groupProjects(projects: Project[], order: readonly Group[] = []): ProjectGroup[] {
+  const groups = [...order, ...GROUPS.filter((group) => !order.includes(group))];
+  return groups
+    .map((group) => ({
+      group,
+      projects: projects.filter((project) => project.data.group === group),
+    }))
+    .filter(({ projects: inGroup }) => inGroup.length > 0);
 }
 
 /**

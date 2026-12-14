@@ -125,7 +125,8 @@ check en rojo no publica.
   Cada portada es un link a su proyecto.
 - Al pasar el mouse por un nombre, o al llegarle con el foco del teclado, se ve el collage de
   ese proyecto con un fundido de 200 ms. La fila activa va en rojo y subrayada.
-- Orden: por `order` dentro de cada grupo. El orden de los grupos sale del orden de sus
+- Orden: por `order` dentro de cada grupo. El orden de los grupos lo eligen los editores en
+  Ajustes › Listado de proyectos; un grupo que no esté ahí va al final, en el orden de sus
   opciones en el CMS.
 - Solo se muestran los proyectos con `visible: true`.
 

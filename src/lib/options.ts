@@ -6,7 +6,8 @@
  * `GROUPS` are the three of the catalogue in docs/spec.md § 6.4, which is Galope's own list, plus
  * the ones the general map (FigJam «MAPA GENERAL») adds; those have only hidden projects for now,
  * and a group with nothing visible is not listed. The rest is still PROVISIONAL until the client
- * confirms it (docs/spec.md § 13). The CMS options in public/admin/config.yml must match.
+ * confirms it (docs/spec.md § 13). The CMS options in public/admin/config.yml must match, in the
+ * project's `group` field and in Ajustes › Listado de proyectos (the order of the list).
  */
 export const GROUPS = [
   '111',
