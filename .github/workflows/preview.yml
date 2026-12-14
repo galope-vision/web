@@ -5,18 +5,20 @@ on:
     types: [opened, synchronize, reopened]
   push:
     # `main` is the dev site: the whole site as it is on `main`, at dev.galope-web.pages.dev,
-    # while production shows only the holding page (deploy.yml, LAUNCHED).
-    branches: ['cms/**', main]
+    # while production shows only the holding page (deploy.yml, LAUNCHED). `cms/*` branches are
+    # left out: Sveltia opens a pull request for every draft, so `pull_request` already covers
+    # them, and a second run would be cancelled by the first and leave a red check behind.
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
   pull-requests: write
 
-# A CMS draft fires both triggers: Sveltia pushes the `cms/*` branch and opens its pull request.
-# Keying the group on the branch collapses the two runs into one, so a draft costs one build of
-# the free-tier quota instead of two (ADR 0002). The `push` trigger is the safety net for a
-# branch that has no pull request yet.
+# A new push to a draft cancels the build of the previous one, so a draft costs one build of the
+# free-tier quota per save at most (ADR 0002). The cancelled run sits on the older commit, never
+# on the head, so it does not block publishing. Two runs on the same commit would: the cancelled
+# one marks the pull request "unstable", Sveltia then asks for auto-merge, and GitHub refuses it.
 concurrency:
   group: preview-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
