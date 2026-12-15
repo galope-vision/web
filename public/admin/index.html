@@ -7,7 +7,73 @@
     <title>GALOPE · Contenido</title>
   </head>
   <body>
-    <!-- Sveltia CMS, unversioned on purpose: the CDN always serves the latest release. -->
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <script type="module">
+      // Heal Sveltia's file cache before the CMS starts (ADR 0013). A content file read while
+      // the deployed config did not know it yet is cached as an asset, with no text, and is
+      // restored like that for as long as its sha stays the same: the CMS then shows it empty.
+      // Dropping those entries, plus the commit hash so the file list is fetched again, makes
+      // the CMS download them on this load.
+      const TEXT_FILE = /\.(?:ya?ml|md|json|toml)$/i;
+
+      const request = (req) =>
+        new Promise((resolve, reject) => {
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+
+      async function healDatabase(name) {
+        const db = await request(indexedDB.open(name));
+        try {
+          if (
+            !db.objectStoreNames.contains('file-cache') ||
+            !db.objectStoreNames.contains('meta')
+          ) {
+            return;
+          }
+          const tx = db.transaction(['file-cache', 'meta'], 'readwrite');
+          const cache = tx.objectStore('file-cache');
+          const [keys, values] = await Promise.all([
+            request(cache.getAllKeys()),
+            request(cache.getAll()),
+          ]);
+          const broken = keys.filter(
+            (key, i) => TEXT_FILE.test(String(key)) && typeof values[i]?.text !== 'string',
+          );
+          if (broken.length) {
+            broken.forEach((key) => cache.delete(key));
+            tx.objectStore('meta').delete('last_commit_hash');
+            console.info('Dropped cached files with no text:', broken);
+          }
+          await new Promise((resolve, reject) => {
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } finally {
+          db.close();
+        }
+      }
+
+      async function healCache() {
+        // Only databases that already exist: opening a missing one would create it empty.
+        const databases = (await indexedDB.databases?.()) ?? [];
+        await Promise.all(
+          databases
+            .filter(({ name }) => name?.startsWith('github:'))
+            .map(({ name }) => healDatabase(name)),
+        );
+      }
+
+      try {
+        // Never let the check keep the CMS from loading.
+        await Promise.race([healCache(), new Promise((resolve) => setTimeout(resolve, 2000))]);
+      } catch (error) {
+        console.warn('Could not check the CMS file cache.', error);
+      }
+
+      // Sveltia CMS, unversioned on purpose: the CDN always serves the latest release.
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
+      document.body.append(script);
+    </script>
   </body>
 </html>
