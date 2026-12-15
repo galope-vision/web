@@ -62,7 +62,7 @@ gallery:
     alt: Back cover of the deluxe edition, with the track list set in a diamond
   - type: foto
     image: foto-10.jpg
-    part: fotos
+    part: proceso
     focus: center
     alt: A laptop showing a video shot in the street
   - type: foto
