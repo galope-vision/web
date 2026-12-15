@@ -1,6 +1,6 @@
 ---
 title: BAJO WEST SESSION
-group: ''
+group: Singles
 type: videoclip
 categories:
   - videoclip
@@ -13,5 +13,5 @@ collageSeed: 0
 order: 0
 inDice: true
 visible: true
-date: ''
+date: 2024-09-24
 ---
