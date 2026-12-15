@@ -69,20 +69,18 @@ collections:
         hint: El nombre del proyecto. No se traduce.
       - name: group
         label: Grupo
-        widget: select
+        widget: relation
+        # The groups live in Ajustes › Listado de proyectos (src/content/ajustes/proyectos.yml,
+        # ADR 0012). A project whose group is not there fails the build.
+        collection: ajustes
+        file: proyectos
+        value_field: groups.*.name
+        search_fields: [groups.*.name]
+        display_fields: [groups.*.name]
         i18n: duplicate
-        hint: Agrupa los proyectos en el listado.
-        # Must match GROUPS in src/lib/options.ts: a value the code does not know fails the build.
-        options:
-          - { label: '111', value: '111' }
-          - { label: '166', value: '166' }
-          - { label: '166 Deluxe', value: '166 Deluxe' }
-          - { label: 'La vida era más corta', value: 'La vida era más corta' }
-          - { label: 'Morón', value: 'Morón' }
-          - { label: 'Un día a la vez', value: 'Un día a la vez' }
-          - { label: 'Bizarrap Session #57', value: 'Bizarrap Session #57' }
-          - { label: 'Penas de antaño', value: 'Penas de antaño' }
-          - { label: 'Vitalicio', value: 'Vitalicio' }
+        hint: >-
+          Agrupa los proyectos en el listado. Para un grupo nuevo, agregalo primero en Ajustes ›
+          Listado de proyectos y publicá ese cambio.
       - name: type
         label: Tipo
         widget: select
@@ -432,26 +430,21 @@ collections:
         file: src/content/ajustes/proyectos.{{locale}}.yml
         i18n: true
         fields:
-          - name: groupOrder
-            label: Orden de los grupos
+          - name: groups
+            label: Grupos
             label_singular: Grupo
             widget: list
+            min: 1
             i18n: duplicate
+            summary: '{{fields.name}}'
             hint: >-
-              Arrastrá los grupos para ordenarlos en la página de proyectos. Un grupo que no esté
-              en la lista va al final. Dentro de cada grupo, los proyectos siguen su campo «Orden».
-            field:
-              name: group
-              label: Grupo
-              widget: select
-              # Must match GROUPS in src/lib/options.ts, like the project's `group` field.
-              options:
-                - { label: '111', value: '111' }
-                - { label: '166', value: '166' }
-                - { label: '166 Deluxe', value: '166 Deluxe' }
-                - { label: 'La vida era más corta', value: 'La vida era más corta' }
-                - { label: 'Morón', value: 'Morón' }
-                - { label: 'Un día a la vez', value: 'Un día a la vez' }
-                - { label: 'Bizarrap Session #57', value: 'Bizarrap Session #57' }
-                - { label: 'Penas de antaño', value: 'Penas de antaño' }
-                - { label: 'Vitalicio', value: 'Vitalicio' }
+              Los grupos de la página de proyectos, en el orden en que se muestran: arrastralos
+              para ordenarlos. Un grupo nuevo se puede elegir en los proyectos después de publicar
+              este cambio. Si le cambiás el nombre a un grupo o lo borrás, pasá antes sus
+              proyectos a otro: si no, el sitio no se puede generar. Dentro de cada grupo, los
+              proyectos siguen su campo «Orden».
+            fields:
+              - name: name
+                label: Nombre
+                widget: string
+                hint: Tal como se ve en el listado. No se traduce.

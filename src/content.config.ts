@@ -13,7 +13,7 @@ import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-import { CATEGORIES, DESCRIPTION_MAX, FOCUS, GALLERY_PARTS, GROUPS, TYPES } from './lib/options';
+import { CATEGORIES, DESCRIPTION_MAX, FOCUS, GALLERY_PARTS, TYPES } from './lib/options';
 import { videoSource } from './lib/video';
 
 const VIDEO_URL =
@@ -65,7 +65,8 @@ const proyectos = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: text,
-      group: z.enum(GROUPS),
+      /* One of the groups in ajustes/proyectos.yml; groupProjects() fails the build otherwise. */
+      group: text,
       type: z.enum(TYPES),
       categories: z.array(z.enum(CATEGORIES)).default([]),
       quote: text.optional(),
@@ -220,17 +221,18 @@ const homeEn = defineCollection({
 });
 
 /**
- * `ajustes/proyectos.yml`: the order of the groups on the projects list. Only the Spanish file is
- * read; the CMS writes the same list to `proyectos.en.yml` (`i18n: duplicate`).
+ * `ajustes/proyectos.yml`: the groups of the projects list, in the order it shows them. Editors
+ * add, rename and reorder them in the CMS (ADR 0012). Only the Spanish file is read; the CMS
+ * writes the same list to `proyectos.en.yml` (`i18n: duplicate`).
  */
 const listado = defineCollection({
   loader: settingsLoader('proyectos'),
   schema: z.object({
-    groupOrder: z
-      .array(z.enum(GROUPS))
-      .default([])
-      .refine((groups) => new Set(groups).size === groups.length, {
-        message: 'A group appears more than once in the group order',
+    groups: z
+      .array(z.object({ name: text }))
+      .min(1)
+      .refine((groups) => new Set(groups.map(({ name }) => name)).size === groups.length, {
+        message: 'Two groups have the same name',
       }),
   }),
 });

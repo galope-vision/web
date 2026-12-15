@@ -10,7 +10,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { DEFAULT_LOCALE, type Locale } from './i18n';
 import type { CollageItem } from './collage';
 import { loopUrl } from './loops';
-import { GROUPS, type Group } from './options';
 
 const warned = new Set<string>();
 
@@ -89,7 +88,7 @@ export interface ProjectPart {
 
 /** A group and the projects in it, as the list renders them (docs/spec.md § 5.2). */
 export interface ProjectGroup {
-  group: Group;
+  group: string;
   projects: Project[];
 }
 
@@ -155,22 +154,29 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
 }
 
 /**
- * The order editors gave the groups in Ajustes › Listado de proyectos (`ajustes/proyectos.yml`).
- * Empty when the file is missing, which leaves the order of `src/lib/options.ts`.
+ * The groups editors set in Ajustes › Listado de proyectos (`ajustes/proyectos.yml`), in the
+ * order the list shows them.
  */
-export async function getGroupOrder(): Promise<readonly Group[]> {
+export async function getGroups(): Promise<string[]> {
   const [entry] = await getCollection('listado');
-  return entry?.data.groupOrder ?? [];
+  if (!entry) throw new Error('Missing src/content/ajustes/proyectos.yml');
+  return entry.data.groups.map(({ name }) => name);
 }
 
 /**
- * Projects split into groups. The groups come out in `order` (from `getGroupOrder`); any group
- * it leaves out follows in the order of `src/lib/options.ts`, so a new group is listed at the
- * end until an editor places it. A group with no visible project is left out rather than
- * rendered empty.
+ * Projects split into `groups`, in that order. A project whose group is not among them (one
+ * renamed or deleted in the CMS) fails the build, so the preview shows it and production never
+ * loses the project. A group with no visible project is left out rather than rendered empty.
  */
-export function groupProjects(projects: Project[], order: readonly Group[] = []): ProjectGroup[] {
-  const groups = [...order, ...GROUPS.filter((group) => !order.includes(group))];
+export function groupProjects(projects: Project[], groups: readonly string[]): ProjectGroup[] {
+  const lost = projects.filter(({ data }) => !groups.includes(data.group));
+  if (lost.length) {
+    const list = lost.map(({ slug, data }) => `${slug} ("${data.group}")`).join(', ');
+    throw new Error(
+      `Projects in a group that is not in Ajustes › Listado de proyectos: ${list}. ` +
+        'Add the group there or move the projects to another one.',
+    );
+  }
   return groups
     .map((group) => ({
       group,
