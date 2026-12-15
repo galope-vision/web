@@ -20,6 +20,7 @@ The client must be able to publish content on their own, with no developer invol
   `publish_mode: editorial_workflow` (drafts live in `cms/*` branches). Publishing squash-merges the
   draft's PR; when CI is still running, the CMS turns on auto-merge and waits, so the
   repository needs "Allow auto-merge" enabled.
+  `admin/index.html` drops cached files with no text before loading the CMS (ADR 0013).
 - **Auth**: Cloudflare Worker running `sveltia-cms-auth` (GitHub OAuth App owned by Galope).
 - **i18n**: Spanish (default, no prefix) and English (`/en/`). English content is machine-translated
   in the CMS (Sveltia + Google Gemini free tier, key owned by Galope, stored in the editor's browser,
