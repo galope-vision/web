@@ -1,6 +1,6 @@
 ---
 title: MONUMENTO
-group: ''
+group: '111'
 type: videoclip
 categories:
   - videoclip
@@ -9,8 +9,8 @@ cover: Captura de pantalla 2026-03-05 a la(s) 2.51.01 p. m..png
 featuredVideo:
   source: https://www.youtube.com/watch?v=-wXRivQy_os&list=RD-wXRivQy_os&start_radio=1
 collageSeed: 0
-order: null
+order: 1
 inDice: true
 visible: true
-date: ''
+date: 2026-03-05
 ---
