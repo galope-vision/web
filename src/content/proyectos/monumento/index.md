@@ -2,7 +2,11 @@
 title: MONUMENTO
 group: ''
 type: videoclip
-description: ''
+categories:
+  - videoclip
+description: |-
+  «MONUMENTO»
+   videoclip para Broke Carrey, en el marco de su disco "Hijo Del País".
 cover: ''
 collageSeed: 0
 order: null

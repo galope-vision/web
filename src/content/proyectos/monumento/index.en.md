@@ -2,6 +2,8 @@
 title: MONUMENTO
 group: ''
 type: videoclip
+categories:
+  - videoclip
 description: ''
 cover: ''
 collageSeed: 0
