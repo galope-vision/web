@@ -169,6 +169,21 @@ gallery:
     part: proceso
     focus: center
     alt: Poster with the album title over a hand
+  - type: foto
+    image: ANIMACIÓN-1-LVEMC.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: ANIMACION-2-LVEMC.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: ANIMACION-3-LVEMC.gif
+    part: fotos
+    focus: center
+    alt: ''
 collageSeed: 0
 order: 1
 inDice: true

@@ -173,6 +173,21 @@ gallery:
     part: proceso
     focus: center
     alt: Afiche con el título del disco sobre una mano
+  - type: foto
+    image: ANIMACIÓN-1-LVEMC.gif
+    part: fotos
+    focus: center
+    alt: imaginario 1
+  - type: foto
+    image: ANIMACION-2-LVEMC.gif
+    part: fotos
+    focus: center
+    alt: imaginario 2
+  - type: foto
+    image: ANIMACION-3-LVEMC.gif
+    part: fotos
+    focus: center
+    alt: imaginario 3
 collageSeed: 0
 order: 1
 inDice: true
