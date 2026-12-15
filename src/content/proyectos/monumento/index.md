@@ -1,6 +1,6 @@
 ---
 title: MONUMENTO
-group: '111'
+group: Singles
 type: videoclip
 categories:
   - videoclip
