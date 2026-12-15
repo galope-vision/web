@@ -6,8 +6,8 @@ categories:
   - videoclip
   - diseno-grafico
 description: |-
-  «166 (DELUXE): retirada» proyecto agregado a «166»q ue cuenta con nuevos temas y colaboraciones. 
-  Realizamos una reinterpretación de la portada del «166» y realizamos dos videoclips filmados en España durante la gira del mismo proyecto.
+  «166 (DELUXE): retirada» proyecto agregado a «166» que cuenta con nuevas canciones y colaboraciones. 
+  Realizamos una reinterpretación de la portada de «166» y realizamos dos videoclips filmados en España durante la gira del mismo proyecto.
 credits:
   - role: Dirección audiovisual
     name: Galope y Topo
@@ -64,7 +64,7 @@ gallery:
     alt: Contratapa de la edición deluxe, con el listado de temas en rombo
   - type: foto
     image: foto-10.jpg
-    part: fotos
+    part: proceso
     focus: center
     alt: Una notebook mostrando un video grabado en la calle
   - type: foto
