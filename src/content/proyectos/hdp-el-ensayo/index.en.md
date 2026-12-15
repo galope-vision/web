@@ -1,6 +1,6 @@
 ---
 title: 'HDP: EL ENSAYO'
-group: ''
+group: Singles
 type: sesion-en-vivo
 categories:
   - sesion-en-vivo
@@ -13,5 +13,5 @@ collageSeed: 0
 order: null
 inDice: true
 visible: true
-date: ''
+date: 2026-07-29
 ---
