@@ -29,20 +29,40 @@ gallery:
     focus: center
     alt: Un diente de oro sobre tierra negra
   - type: foto
+    image: proceso-2.jpg
+    part: proceso
+    focus: center
+    alt: Exvoto de metal con iniciales grabadas
+  - type: foto
     image: foto-5.jpg
     part: fotos
     focus: center
     alt: Un chico de espaldas en un campo, en blanco y negro
   - type: foto
-    image: foto-3.jpg
-    part: fotos
-    focus: center
-    alt: Milo J frente a la computadora, mirando a cámara
-  - type: foto
     image: foto-14.jpg
     part: fotos
     focus: center
     alt: Retrato de frente con dientes de oro y polera blanca
+  - type: foto
+    image: foto-6.jpg
+    part: fotos
+    focus: center
+    alt: Un cartel abandonado de Santiago del Estero entre la maleza
+  - type: foto
+    image: foto-11.jpg
+    part: fotos
+    focus: center
+    alt: Retrato movido en un cementerio
+  - type: foto
+    image: foto-9.jpg
+    part: fotos
+    focus: center
+    alt: 'Contratapa del disco: un rostro con frases escritas a mano'
+  - type: foto
+    image: foto-3.jpg
+    part: fotos
+    focus: center
+    alt: Milo J frente a la computadora, mirando a cámara
   - type: foto
     image: foto-1.jpg
     part: fotos
@@ -54,16 +74,6 @@ gallery:
     focus: center
     alt: Músicos charlando en el estudio, uno con una guitarra
   - type: foto
-    image: foto-4.jpg
-    part: fotos
-    focus: center
-    alt: Un pozo en la tierra
-  - type: foto
-    image: foto-6.jpg
-    part: fotos
-    focus: center
-    alt: Un cartel abandonado de Santiago del Estero entre la maleza
-  - type: foto
     image: foto-7.jpg
     part: fotos
     focus: center
@@ -74,20 +84,10 @@ gallery:
     focus: center
     alt: Un grupo de gauchos posando junto a un corral
   - type: foto
-    image: foto-9.jpg
-    part: fotos
-    focus: center
-    alt: 'Contratapa del disco: un rostro con frases escritas a mano'
-  - type: foto
     image: foto-10.jpg
     part: fotos
     focus: center
     alt: 'Tapa del disco: primer plano de una boca con un diente de oro'
-  - type: foto
-    image: foto-11.jpg
-    part: fotos
-    focus: center
-    alt: Retrato movido en un cementerio
   - type: foto
     image: foto-12.jpg
     part: fotos
@@ -118,16 +118,6 @@ gallery:
     part: fotos
     focus: center
     alt: Una silueta en un campo al atardecer
-  - type: foto
-    image: proceso-1.jpg
-    part: proceso
-    focus: center
-    alt: Afiche con el título del disco sobre una mano
-  - type: foto
-    image: proceso-2.jpg
-    part: proceso
-    focus: center
-    alt: Exvoto de metal con iniciales grabadas
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=9GCyD6HexgM
@@ -173,6 +163,16 @@ gallery:
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=PkU5_6_KGps
+  - type: foto
+    image: foto-4.jpg
+    part: fotos
+    focus: center
+    alt: Un pozo en la tierra
+  - type: foto
+    image: proceso-1.jpg
+    part: proceso
+    focus: center
+    alt: Afiche con el título del disco sobre una mano
 collageSeed: 0
 order: 1
 inDice: true

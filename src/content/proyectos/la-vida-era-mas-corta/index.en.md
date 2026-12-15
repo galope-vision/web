@@ -25,20 +25,40 @@ gallery:
     focus: center
     alt: A gold tooth on black soil
   - type: foto
+    image: proceso-2.jpg
+    part: proceso
+    focus: center
+    alt: Metal ex-voto with engraved initials
+  - type: foto
     image: foto-5.jpg
     part: fotos
     focus: center
     alt: A boy from behind in a field, in black and white
   - type: foto
-    image: foto-3.jpg
-    part: fotos
-    focus: center
-    alt: Milo J at the computer, looking at the camera
-  - type: foto
     image: foto-14.jpg
     part: fotos
     focus: center
     alt: Front portrait with gold teeth and a white turtleneck
+  - type: foto
+    image: foto-6.jpg
+    part: fotos
+    focus: center
+    alt: An abandoned Santiago del Estero billboard among the weeds
+  - type: foto
+    image: foto-11.jpg
+    part: fotos
+    focus: center
+    alt: A blurred portrait in a cemetery
+  - type: foto
+    image: foto-9.jpg
+    part: fotos
+    focus: center
+    alt: 'Back cover of the album: a face with handwritten phrases'
+  - type: foto
+    image: foto-3.jpg
+    part: fotos
+    focus: center
+    alt: Milo J at the computer, looking at the camera
   - type: foto
     image: foto-1.jpg
     part: fotos
@@ -50,16 +70,6 @@ gallery:
     focus: center
     alt: Musicians talking in the studio, one holding a guitar
   - type: foto
-    image: foto-4.jpg
-    part: fotos
-    focus: center
-    alt: A hole in the ground
-  - type: foto
-    image: foto-6.jpg
-    part: fotos
-    focus: center
-    alt: An abandoned Santiago del Estero billboard among the weeds
-  - type: foto
     image: foto-7.jpg
     part: fotos
     focus: center
@@ -70,20 +80,10 @@ gallery:
     focus: center
     alt: A group of gauchos posing by a corral
   - type: foto
-    image: foto-9.jpg
-    part: fotos
-    focus: center
-    alt: 'Back cover of the album: a face with handwritten phrases'
-  - type: foto
     image: foto-10.jpg
     part: fotos
     focus: center
     alt: 'Album cover: close-up of a mouth with a gold tooth'
-  - type: foto
-    image: foto-11.jpg
-    part: fotos
-    focus: center
-    alt: A blurred portrait in a cemetery
   - type: foto
     image: foto-12.jpg
     part: fotos
@@ -114,16 +114,6 @@ gallery:
     part: fotos
     focus: center
     alt: A silhouette in a field at dusk
-  - type: foto
-    image: proceso-1.jpg
-    part: proceso
-    focus: center
-    alt: Poster with the album title over a hand
-  - type: foto
-    image: proceso-2.jpg
-    part: proceso
-    focus: center
-    alt: Metal ex-voto with engraved initials
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=9GCyD6HexgM
@@ -169,6 +159,16 @@ gallery:
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=PkU5_6_KGps
+  - type: foto
+    image: foto-4.jpg
+    part: fotos
+    focus: center
+    alt: A hole in the ground
+  - type: foto
+    image: proceso-1.jpg
+    part: proceso
+    focus: center
+    alt: Poster with the album title over a hand
 collageSeed: 0
 order: 1
 inDice: true
