@@ -7,7 +7,7 @@
  * the fixed UI text and the labels of the options the CMS stores as keys, both translated once
  * by hand.
  */
-import { GROUPS, type Category, type Group, type ProjectType } from './options';
+import type { Category, ProjectType } from './options';
 
 export const LOCALES = ['es', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -112,12 +112,6 @@ export function t(locale: Locale): (key: UiKey) => string {
 
 /* Labels of the content options. The keys come from `src/lib/options.ts`. */
 
-/** Groups are names that are not translated, so both locales read the same. */
-export const GROUP_LABELS: Record<Locale, Record<Group, string>> = {
-  es: Object.fromEntries(GROUPS.map((group) => [group, group])) as Record<Group, string>,
-  en: Object.fromEntries(GROUPS.map((group) => [group, group])) as Record<Group, string>,
-};
-
 export const TYPE_LABELS: Record<Locale, Record<ProjectType, string>> = {
   es: {
     videoclip: 'Videoclip',
@@ -146,10 +140,6 @@ export const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = TYPE_LA
 
 export function typeLabel(locale: Locale, type: ProjectType): string {
   return TYPE_LABELS[locale][type];
-}
-
-export function groupLabel(locale: Locale, group: Group): string {
-  return GROUP_LABELS[locale][group];
 }
 
 /* Routes. One entry per page, with its segment in each locale. */

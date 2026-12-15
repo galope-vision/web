@@ -51,7 +51,7 @@ public/admin/        index.html, config.yml (Sveltia), preview styles
 public/fonts/        final web fonts (woff2)
 public/img/          images served as they are (logo-galope.svg, dado/: the dice's frames)
 public/.htaccess     https, caching, 404
-src/content/         proyectos/<slug>/index.md + images · ajustes/general.yml, home.yml
+src/content/         proyectos/<slug>/index.md + images · ajustes/general.yml, home.yml, proyectos.yml
 src/content.config.ts  Zod schemas mirroring every CMS field
 src/styles/          tokens.css (ONLY place for colors/type/spacing/motion values), global.css
 src/components/      Header, LocaleSwitch, Dice, Logo, Placeholder, GoogleTagManager, Collage,
@@ -73,7 +73,7 @@ docs/                spec.md, adr/, cms-auth-setup.md, guia-carga.md (client gui
 ## Content model (summary)
 
 `proyectos` (folder collection, `path: {{slug}}/index`, images stored next to the entry):
-title · group (select) · type (select) · categories (multi-select) · quote (optional) ·
+title · group (relation to ajustes/proyectos.yml) · type (select) · categories (multi-select) · quote (optional) ·
 description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) ·
 featuredVideo (optional {source: link or pasted embed code, title (optional), poster (optional
 image, not a GIF; required for a link that is not YouTube/Vimeo)}, read by `src/lib/video.ts`) ·
@@ -82,13 +82,15 @@ alt (required)} or video {url (YouTube/Vimeo, validated), title (optional), post
 GIF), part}, or loop {video (an .mp4/.webm next to the entry, ≤ 8 MB), poster (required, not a
 GIF), part, focus, alt}; part: fotos|videos|proceso) · collageSeed (number, default 0) · order (number) ·
 inDice (bool) · visible (bool, default true) · date.
-Translated fields: quote, description, credit roles, alt texts, video titles (gallery and main). `group`, `type` and `categories` store
-keys whose ES/EN labels live in the code dictionary. Titles and names are not translated.
+Translated fields: quote, description, credit roles, alt texts, video titles (gallery and main). `type` and `categories` store
+keys whose ES/EN labels live in the code dictionary; `group` stores a group name, not translated. Titles and names are not translated.
 
 `ajustes/general.yml`: info text + highlights ({phrase, image, alt}; each phrase must appear verbatim
 in the text), email, socials,
 SEO defaults, default share image.
 `ajustes/home.yml`: random home images, optional featured video.
+`ajustes/proyectos.yml`: the groups of the projects list, in order ({name}); editors add, rename
+and reorder them (ADR 0012). A project whose group is not there fails the build.
 
 Every CMS field must have a matching Zod rule so bad content fails the build (and the preview),
 never production. The project "count" shown in the UI is computed (images + video), not stored.

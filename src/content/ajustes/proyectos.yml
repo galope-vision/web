@@ -1,10 +1,10 @@
-groupOrder:
-  - La vida era más corta
-  - 166 Deluxe
-  - Morón
-  - '166'
-  - '111'
-  - 'Bizarrap Session #57'
-  - Vitalicio
-  - Un día a la vez
-  - Penas de antaño
+groups:
+  - name: 'La vida era más corta'
+  - name: '166 Deluxe'
+  - name: 'Morón'
+  - name: '166'
+  - name: '111'
+  - name: 'Bizarrap Session #57'
+  - name: 'Vitalicio'
+  - name: 'Un día a la vez'
+  - name: 'Penas de antaño'

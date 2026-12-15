@@ -125,9 +125,8 @@ check en rojo no publica.
   Cada portada es un link a su proyecto.
 - Al pasar el mouse por un nombre, o al llegarle con el foco del teclado, se ve el collage de
   ese proyecto con un fundido de 200 ms. La fila activa va en rojo y subrayada.
-- Orden: por `order` dentro de cada grupo. El orden de los grupos lo eligen los editores en
-  Ajustes › Listado de proyectos; un grupo que no esté ahí va al final, en el orden de sus
-  opciones en el CMS.
+- Orden: por `order` dentro de cada grupo. Los grupos y su orden los manejan los editores en
+  Ajustes › Listado de proyectos (ADR 0012).
 - Solo se muestran los proyectos con `visible: true`.
 
 ### 5.3 Detalle de proyecto (`/proyectos/[slug]`)
@@ -225,7 +224,7 @@ Marcados con 🌐: se traducen (i18n de Sveltia). El resto es igual en los dos i
 | Campo | Tipo | Regla |
 |---|---|---|
 | `title` | string | Obligatorio. No se traduce |
-| `group` | select | Obligatorio. Guarda una clave; la etiqueta ES/EN sale del diccionario. Opciones: **A definir** |
+| `group` | relation | Obligatorio. Uno de los grupos de Ajustes › Listado de proyectos (`ajustes/proyectos.yml`). No se traduce; si no existe, el build falla |
 | `type` | select | Obligatorio. Guarda una clave; la etiqueta ES/EN sale del diccionario. Opciones: **A definir** |
 | `categories` | multi-select | Opcional. Claves, como `type`. Opciones: **A definir** |
 | `quote` 🌐 | string | Opcional |
@@ -394,7 +393,7 @@ Licencia web de Baskerville: **A definir**. Si no hay, queda Libre Baskerville (
 - Si el dado excluye el proyecto actual.
 
 **De contenido (cliente)**
-- Opciones de `group`, `type` y `categories`.
+- Opciones de `type` y `categories` (los grupos los cargan ellos en el CMS).
 - Fotos, videos, créditos (con sus URLs) y textos reales de cada proyecto.
 - Email y redes reales.
 - Licencia web de Baskerville.
