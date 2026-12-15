@@ -20,6 +20,18 @@ const VIDEO_URL =
   /^https:\/\/(?:(?:www\.)?youtube\.com\/(?:watch\?v=|embed\/|shorts\/)[\w-]{11}|youtu\.be\/[\w-]{11}|(?:www\.)?vimeo\.com\/\d+|player\.vimeo\.com\/video\/\d+)(?:[?&#].*)?$/;
 
 const text = z.string().trim().min(1);
+
+/**
+ * An optional text field. The CMS writes an emptied field as `''` (an English description that
+ * was never translated, say), which counts as missing: the page falls back to Spanish and the
+ * build warns instead of failing.
+ */
+function optional<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    schema.optional(),
+  );
+}
 const videoUrl = z.string().regex(VIDEO_URL, 'Must be a YouTube or Vimeo video URL');
 
 /** A link or a pasted embed code, read by `src/lib/video.ts`. */
@@ -69,14 +81,14 @@ const proyectos = defineCollection({
       group: text,
       type: z.enum(TYPES),
       categories: z.array(z.enum(CATEGORIES)).default([]),
-      quote: text.optional(),
+      quote: optional(text),
       description: text.max(DESCRIPTION_MAX),
       credits: z.array(z.object({ role: text, name: text, url: z.url().optional() })).default([]),
       cover: image(),
       featuredVideo: z
         .object({
           source: videoPaste,
-          title: text.optional(),
+          title: optional(text),
           poster: still(image).optional(),
         })
         .superRefine(({ source, poster }, ctx) => {
@@ -121,7 +133,7 @@ const proyectos = defineCollection({
               type: z.literal('video'),
               url: videoUrl,
               /* What a screen reader calls it; "<project> — Vídeo n" when there is none. */
-              title: text.optional(),
+              title: optional(text),
               /* YouTube has a thumbnail of its own; a Vimeo video without one gets the player. */
               poster: still(image).optional(),
               part: z.enum(GALLERY_PARTS).default('videos'),
@@ -145,11 +157,11 @@ const proyectosEn = defineCollection({
     generateId: localizedId,
   }),
   schema: z.looseObject({
-    quote: text.optional(),
-    featuredVideo: z.looseObject({ title: text.optional() }).optional(),
-    description: text.max(DESCRIPTION_MAX).optional(),
-    credits: z.array(z.looseObject({ role: text.optional() })).optional(),
-    gallery: z.array(z.looseObject({ alt: text.optional(), title: text.optional() })).optional(),
+    quote: optional(text),
+    featuredVideo: z.looseObject({ title: optional(text) }).optional(),
+    description: optional(text.max(DESCRIPTION_MAX)),
+    credits: z.array(z.looseObject({ role: optional(text) })).optional(),
+    gallery: z.array(z.looseObject({ alt: optional(text), title: optional(text) })).optional(),
   }),
 });
 
@@ -198,9 +210,7 @@ const generalEn = defineCollection({
   loader: settingsLoader('general', 'en'),
   schema: z.looseObject({
     info: infoSchema(z.unknown()).optional(),
-    seo: z
-      .looseObject({ title: text.optional(), description: text.max(160).optional() })
-      .optional(),
+    seo: z.looseObject({ title: optional(text), description: optional(text.max(160)) }).optional(),
   }),
 });
 
@@ -216,7 +226,7 @@ const home = defineCollection({
 const homeEn = defineCollection({
   loader: settingsLoader('home', 'en'),
   schema: z.looseObject({
-    images: z.array(z.looseObject({ alt: text.optional() })).optional(),
+    images: z.array(z.looseObject({ alt: optional(text) })).optional(),
   }),
 });
 
