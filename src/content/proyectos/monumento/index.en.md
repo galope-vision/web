@@ -1,6 +1,6 @@
 ---
 title: MONUMENTO
-group: Singles
+group: Penas de antaño
 type: videoclip
 categories:
   - videoclip
