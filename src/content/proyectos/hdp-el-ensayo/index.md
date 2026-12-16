@@ -1,6 +1,6 @@
 ---
-title: 'HDP: EL ENSAYO'
-group: Penas de antaño
+title: 'Hdp: el ensayo'
+group: 'Hdp: el ensayo'
 type: sesion-en-vivo
 categories:
   - sesion-en-vivo
