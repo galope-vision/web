@@ -1,5 +1,5 @@
 ---
-title: MONUMENTO
+title: Monumento
 group: Monumento
 type: videoclip
 categories:
