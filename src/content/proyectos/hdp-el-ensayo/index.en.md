@@ -1,6 +1,6 @@
 ---
 title: 'HDP: EL ENSAYO'
-group: Singles
+group: Penas de antaño
 type: sesion-en-vivo
 categories:
   - sesion-en-vivo
