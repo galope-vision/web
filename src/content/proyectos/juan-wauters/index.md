@@ -8,9 +8,9 @@ description: “Hotel Litoral” es un cortometraje que sigue al músico uruguay
 cover: Captura de pantalla 2026-12-16 a la(s) 8.22.38 p. m..png
 featuredVideo:
   source: https://www.youtube.com/watch?v=gl9FXT7wFis
-collageSeed: 0
-order: null
+collageSeed: 3
+order: 1
 inDice: true
 visible: true
-date: ''
+date: 2025-06-28
 ---
