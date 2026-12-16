@@ -5,7 +5,11 @@ type: videoclip
 categories:
   - videoclip
   - visualizer
-description: Milo J's second album, which Galope worked on from the very start. Together with BRBR, they made the 7 music videos and 7 visualizers that make up the album. Its visual world was built in Santiago del Estero, with Violeta Capasso and Monty Kaplan on photography, Adrián Romero on graphic design and Javier Unknos on the project's typography.
+description: |-
+  "La Vida Era Mas Corta".
+  Dirección creativa integral del disco, lanzado en septiembre de 2025.
+  Un universo visual planteado sobre la Argentina profunda, fuera de Buenos Aires. Con elementos que buscan dialogar sobre el paso del tiempo, las generaciones pasadas y las venideras. La tierra cómo elemento esencial, lugar donde la historia puede quedar enterrada, como también puede emerger.
+  Simbología inspirada en exvotos argentinos, haciendo homenaje al arte popular, y buscando poner en primer lugar la voz y obra de los invisibles y los olvidados.
 credits:
   - role: Audiovisual direction
     name: Nacho A. Villar (BRBR)
