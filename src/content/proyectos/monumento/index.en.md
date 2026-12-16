@@ -1,6 +1,6 @@
 ---
 title: MONUMENTO
-group: Penas de antaño
+group: Monumento
 type: videoclip
 categories:
   - videoclip
