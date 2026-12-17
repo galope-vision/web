@@ -132,9 +132,9 @@ one of its precomputed arrangements (ADR 0014):
   over the photos. In «Menos info» the pinned title and buttons get a lane of their own on the
   left, down the whole page, so nothing scrolls under them.
 - Columns and rows of uneven size, drawn per arrangement, and every side of every image draws
-  its own edge, from 8 % of the cell past it (over the neighbour) to 4 % short of it, so the gaps
-  are uneven and images may overlap a little (ADR 0014). Hover dims the others with a black veil,
-  not opacity, so the one underneath never shows through.
+  its own margin, 4–10 % of the cell (0–4 % on the collage's own edges), so the gaps are uneven
+  and there is air between the photos: it should not read as one solid collage (ADR 0014). Images
+  never overlap. Hover dims the others with a black veil, not opacity.
 - One area per image: a single cell, or a bigger one (tall for tall images, wide for wide ones,
   2×2 for squarish ones), chosen at random; the arrangement that leaves fewest cells empty wins.
   Spare cells keep three rows for eight images, so the collage fills the height (cropped by

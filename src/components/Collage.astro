@@ -493,9 +493,9 @@ function drift(index: number): string {
    * loses on specificity and dims the image being pointed at along with the rest.
    */
   /*
-   * The images may overlap a little, so the others are taken back by laying the page's black
-   * over them, as the covers are, rather than by making them see-through, which showed the one
-   * underneath. The veil is what fades, so only opacity is animated. The collage is a stacking
+   * The others are taken back by laying the page's black over them, as the covers are, rather
+   * than by making them see-through, so whatever the photo pointed at grows over never shows
+   * through. The veil is what fades, so only opacity is animated. The collage is a stacking
    * context of its own, so the image pointed at never climbs over the dice or the nav.
    */
   .collage:not([data-covers]) {
