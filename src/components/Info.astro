@@ -83,16 +83,16 @@ const paragraphs = info.text
 
   <div class="images" data-images data-enter style={`--rows: ${rows}`}>
     {info.highlights.map(({ image, alt }, index) => (
-      <Image
-        class="image"
-        src={image}
-        alt={alt}
-        widths={[324, 648, 960]}
-        sizes="(width < 48rem) 60vw, 30vw"
-        {...(index === 0 ? { priority: true } : { loading: 'eager' as const })}
-        data-image={index}
-        style={place(index)}
-      />
+      <span class="image" data-image={index} style={place(index)}>
+        <Image
+          class="photo"
+          src={image}
+          alt={alt}
+          widths={[324, 648, 960]}
+          sizes="(width < 48rem) 60vw, 30vw"
+          {...(index === 0 ? { priority: true } : { loading: 'eager' as const })}
+        />
+      </span>
     ))}
   </div>
 </div>
@@ -156,31 +156,52 @@ const paragraphs = info.text
   }
 
   .image {
+    position: relative;
     grid-column: var(--column) / span 6;
     grid-row: var(--row) / span 5;
+    transform: rotate(var(--tilt));
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .photo {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: rotate(var(--tilt));
-    transition:
-      opacity var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
+  }
+
+  /*
+   * The images overlap, so the ones stepping back are dimmed by a veil of the page's black
+   * over them, not by making them see-through: at 60% opacity the image underneath showed
+   * through the one on top. The veil is what fades, so only opacity is animated.
+   */
+  .image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-bg);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+    pointer-events: none;
   }
 
   /* A phrase is active: its image comes up straight and slightly larger, the rest step back. */
-  .images[data-active] .image {
-    opacity: 0.6;
+  .images[data-active] .image::after {
+    opacity: calc(1 - var(--opacity-collage-dimmed));
   }
 
   .images[data-active] .image[data-current] {
     z-index: 1;
-    opacity: 1;
     transform: rotate(0deg) scale(1.03);
+  }
+
+  .images[data-active] .image[data-current]::after {
+    opacity: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .image {
-      transition: opacity var(--dur-fast) var(--ease-out);
+      transition: none;
     }
   }
 
