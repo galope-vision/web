@@ -141,15 +141,14 @@ const parts: ProjectPart[] = [
     }
 
     /*
-     * "Menos info" (set by ProjectPanel.astro): one column, so the collage takes the whole
-     * screen, and what is left of the panel — the title and the two actions — stays pinned
-     * over it, in the corners the collage keeps free (src/lib/collage.ts, FULL). The panel
-     * lets the pointer through to the photos everywhere but on its own text.
+     * "Menos info" (set by ProjectPanel.astro): one column, so the collage takes the screen,
+     * and what is left of the panel — the title and the two actions — stays pinned on the
+     * left. The content keeps a lane clear for them down the whole page, so no photo, video or
+     * section ever scrolls under that text. The panel lets the pointer through to the photos
+     * everywhere but on its own text.
      *
-     * The sections below follow it and take the whole width too (ProjectSections.astro puts
-     * them on four columns), so the whole page rearranges, not only the collage. Photos do pass
-     * under the title, Más Info and VOLVER as the page scrolls, so those carry a halo of the
-     * page's black to stay readable (ProjectPanel.astro).
+     * The sections below follow it and take the rest of the width too (ProjectSections.astro
+     * puts them on four columns), so the whole page rearranges, not only the collage.
      */
     .detail[data-info='less'] {
       grid-template-columns: minmax(0, 1fr);
@@ -167,6 +166,7 @@ const parts: ProjectPart[] = [
 
     .detail[data-info='less'] > .content {
       grid-area: 1 / 1;
+      padding-left: calc(var(--size-less-lane) + var(--space-gutter));
     }
   }
 </style>

@@ -160,21 +160,17 @@ const WIDE: Pattern = {
 
 /*
  * A project page with its panel folded away ("Menos info", from 48rem up): the collage spans the
- * whole screen, as in the «menos info» frames of the Figma, and what is left of the panel sits
- * over it. Kept free, so they stay legible: the title in the top-left cell, and Más Info with
- * VOLVER in the bottom-left cell. The dice sits over the photos. The cell is 1.43 : 1 so three
- * rows fill about 1333 × 700, the screen below the nav row at 1366 × 768.
+ * screen, as in the «menos info» frames of the Figma, except for a lane down the left side that
+ * the pinned title, Más Info and VOLVER keep for themselves all the way down the page
+ * (ProjectDetail.astro), so no photo ever passes under them. The dice sits over the photos. The
+ * cell is 1.25 : 1 so three rows fill about 1170 × 700, the screen right of the lane and below
+ * the nav row at 1366 × 768.
  */
 const FULL: Pattern = {
   columns: 4,
-  cellAspect: 1.43,
-  reserve: (rows) => [
-    { column: 0, row: 0 },
-    { column: 0, row: Math.max(rows - 1, 0) },
-  ],
+  cellAspect: 1.25,
+  reserve: () => [],
   spare: 2,
-  /* The first column keeps at least its even share, for the title and the buttons. */
-  accepts: (columns) => upTo(columns, 1) >= 0.25,
 };
 
 /*
@@ -183,11 +179,7 @@ const FULL: Pattern = {
  * keeping it free would only leave a hole under the video. The buttons' corner stays reserved.
  */
 const WIDE_OPEN: Pattern = { ...WIDE, spare: 0 };
-const FULL_OPEN: Pattern = {
-  ...FULL,
-  reserve: (rows) => [{ column: 0, row: Math.max(rows - 1, 0) }],
-  spare: 0,
-};
+const FULL_OPEN: Pattern = { ...FULL, spare: 0 };
 
 /* Below 48rem the dice sits above the content instead of over it, so nothing is reserved. */
 const NARROW: Pattern = {

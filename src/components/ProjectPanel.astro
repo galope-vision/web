@@ -449,19 +449,12 @@ const s = t(locale);
   }
 
   /*
-   * "Menos info" lets the photos run under what is left of the panel, so the title and the two
-   * actions carry a halo of the page's black: readable over any photo, with nothing moving.
+   * In "Menos info" the title stays within the lane the content keeps clear for it
+   * (ProjectDetail.astro): a long one wraps rather than reaching over the photos.
    */
   @media (width >= 48rem) {
-    :global([data-info='less']) .title,
-    :global([data-info='less']) .toggle,
-    :global([data-info='less']) .back {
-      background: var(--color-bg);
-      box-shadow: 0 0 0 var(--space-halo) var(--color-bg);
-    }
-    /* The title is a block; the halo hugs its words, not the panel's width. */
     :global([data-info='less']) .title {
-      width: fit-content;
+      max-width: var(--size-less-lane);
     }
   }
 
