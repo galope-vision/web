@@ -125,13 +125,16 @@ See `docs/spec.md` for each page.
 
 ## Collage
 
-Seeded, constrained random layout computed at build time (`src/lib/collage.ts`), no layout JS:
+Seeded, constrained random layout computed at build time (`src/lib/collage.ts`); the only JS picks
+one of its precomputed arrangements (ADR 0014):
 - Cells on the 4-column grid (2 columns on mobile); dice and logo zones reserved.
 - One area per image: a single cell, or a double one (tall for tall images, wide for wide ones),
   chosen at random; the arrangement that leaves fewest cells empty wins, with no spare row. Each
   image fills its area minus a gutter (cropped by `focus`). Images never overlap and the grid comes
   out full (the «PROYECTOS» page of the Figma).
-- Seed = slug + `collageSeed` (same project → same collage; editors bump `collageSeed` to reshuffle).
+- Seed = slug + `collageSeed`. Each collage offers 5 arrangements (the seed, then the seed plus a
+  counter); every visit shows one at random, picked by an inline script before paint. With no JS,
+  the first. Editors bump `collageSeed` to get a new set of five.
 - If no seed meets the constraints, fall back to the fixed Figma composition. Never ship a broken collage.
 - Max 8 images (photos, GIFs included, and at most 3 loops, from `gallery`, in order; a loop is laid
   out by its poster; YouTube/Vimeo videos never enter the collage); the rest only appear in the

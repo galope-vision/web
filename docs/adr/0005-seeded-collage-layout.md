@@ -1,6 +1,6 @@
 # 0005 · Seeded, constrained collage instead of gallery templates
 
-- Status: Accepted
+- Status: Accepted, extended by [0014](0014-random-collage-arrangement-per-visit.md)
 - Date: 2026-11-10
 
 ## Context
