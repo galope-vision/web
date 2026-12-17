@@ -26,6 +26,20 @@ iframe {
   max-width: 100%;
 }
 
+/*
+ * No visible scrollbars. Windows draws a permanent grey bar down the side of every scrollable
+ * box (the page, the pinned project panel), which breaks the black of the design; macOS and
+ * phones already hide theirs until you scroll. Everything still scrolls with the wheel, the
+ * trackpad, touch and the keyboard: only the bar is gone.
+ */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 input,
 button,
 textarea,
