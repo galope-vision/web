@@ -10,6 +10,10 @@
  * gutter, cropped from its `focus`. The areas never share a cell, so images never overlap: a
  * random grid, as in the «PROYECTOS» page of the Figma.
  *
+ * The grid is not a ruled one, though. Each arrangement draws its own column widths and row
+ * heights around the even ones, and every image keeps a different margin on each side, so the
+ * gaps come out uneven and the edges of neighbouring images do not quite line up.
+ *
  * Everything here is pure and deterministic: the same seed and the same images always give the
  * same layout, so the build, the preview and production cannot disagree, and there is no
  * client-side layout work and no layout shift. An editor who dislikes an arrangement changes
@@ -26,6 +30,22 @@ export const MAX_IMAGES = 8;
  * without either one making an image touch the next.
  */
 const GUTTER = 0.04;
+
+/**
+ * The most an image's margin on one side may be, as a multiple of `GUTTER`. Each side draws its
+ * own between the two, which is what puts the gaps out of line.
+ */
+const GUTTER_SPREAD = 3.5;
+
+/**
+ * How far a column may stray from an even share of the width, and a row from an even share of
+ * the height, either way. Kept modest: a track that strays too far crops its images hard.
+ */
+const COLUMN_SPREAD = 0.25;
+const ROW_SPREAD = 0.2;
+
+/** How many draws of column widths to try before keeping even ones. */
+const TRACK_ATTEMPTS = 50;
 
 /** How likely a tall or wide image is to get the double size on each try. */
 const DOUBLE = 0.6;
@@ -102,6 +122,16 @@ interface Pattern {
   cellAspect: number;
   /** Cells an image may not take, as a function of how many rows the pattern ended up with. */
   reserve: (rows: number) => Cell[];
+  /**
+   * Whether a draw of column widths (shares of 1, left to right) still keeps the reserved
+   * places clear of what sits over them. Without it any draw goes.
+   */
+  accepts?: (columns: number[]) => boolean;
+}
+
+/** The share of the width the first `count` columns take. */
+function upTo(columns: number[], count: number): number {
+  return columns.slice(0, count).reduce((total, width) => total + width, 0);
 }
 
 /*
@@ -123,6 +153,8 @@ const WIDE: Pattern = {
     { column: 0, row: 0 },
     { column: 1, row: 0 },
   ],
+  /* The two free cells must still reach the middle of the collage, where the dice may be. */
+  accepts: (columns) => upTo(columns, 2) >= 0.5,
 };
 
 /*
@@ -142,6 +174,11 @@ const FULL: Pattern = {
     { column: 2, row: 0 },
     { column: 0, row: Math.max(rows - 1, 0) },
   ],
+  /*
+   * The first column keeps at least its even share, for the title and the buttons, and the
+   * free top row reaches well past the middle of the screen, where the dice is.
+   */
+  accepts: (columns) => upTo(columns, 1) >= 0.25 && upTo(columns, 3) >= 0.6,
 };
 
 /*
@@ -149,10 +186,11 @@ const FULL: Pattern = {
  * The video starts below the dice and the title, so the collage's top row is clear of both and
  * keeping it free would only leave a hole under the video. The buttons' corner stays reserved.
  */
-const WIDE_OPEN: Pattern = { ...WIDE, reserve: () => [] };
+const WIDE_OPEN: Pattern = { ...WIDE, reserve: () => [], accepts: undefined };
 const FULL_OPEN: Pattern = {
   ...FULL,
   reserve: (rows) => [{ column: 0, row: Math.max(rows - 1, 0) }],
+  accepts: (columns) => upTo(columns, 1) >= 0.25,
 };
 
 /* Below 48rem the dice sits above the content instead of over it, so nothing is reserved. */
@@ -272,18 +310,69 @@ function place(sizes: Size[], pattern: Pattern, rows: number, random: () => numb
   return placed;
 }
 
-/** Cells to percentages: every image fills its area, minus the gutter on each side. */
-function toPlacements(footprints: Footprint[], pattern: Pattern, rows: number): Placement[] {
-  const cellWidth = 100 / pattern.columns;
-  const cellHeight = 100 / rows;
+/** Where each column or row starts and how wide it is, as shares of the box. */
+interface Tracks {
+  columns: number[];
+  rows: number[];
+}
 
-  return footprints.map(({ index, column, row, columns, rows: tall }) => ({
-    index,
-    x: (column + GUTTER) * cellWidth,
-    y: (row + GUTTER) * cellHeight,
-    width: (columns - 2 * GUTTER) * cellWidth,
-    height: (tall - 2 * GUTTER) * cellHeight,
-  }));
+/** `count` shares of 1, each within `spread` of an even one. */
+function uneven(count: number, spread: number, random: () => number): number[] {
+  const raw = Array.from({ length: count }, () => 1 + (random() * 2 - 1) * spread);
+  const total = raw.reduce((sum, value) => sum + value, 0);
+  return raw.map((value) => value / total);
+}
+
+/** Column widths and row heights for one arrangement, or even ones when no draw is accepted. */
+function tracksFor(pattern: Pattern, rows: number, random: () => number): Tracks {
+  const even = Array<number>(pattern.columns).fill(1 / pattern.columns);
+  let columns = even;
+  for (let attempt = 0; attempt < TRACK_ATTEMPTS; attempt += 1) {
+    const drawn = uneven(pattern.columns, COLUMN_SPREAD, random);
+    if (!pattern.accepts || pattern.accepts(drawn)) {
+      columns = drawn;
+      break;
+    }
+  }
+  return { columns, rows: uneven(rows, ROW_SPREAD, random) };
+}
+
+function evenTracks(pattern: Pattern, rows: number): Tracks {
+  return {
+    columns: Array<number>(pattern.columns).fill(1 / pattern.columns),
+    rows: Array<number>(rows).fill(1 / rows),
+  };
+}
+
+/**
+ * Cells to percentages: every image fills its area, minus a margin on each side. The margin is
+ * a share of the cell on that side, and with `random` each side draws its own, between
+ * `GUTTER` and `GUTTER_SPREAD` times it, so two images are never closer than they were on the
+ * even grid but the gaps between them vary.
+ */
+function toPlacements(footprints: Footprint[], tracks: Tracks, random?: () => number): Placement[] {
+  const margin = (): number => GUTTER * (random ? 1 + random() * (GUTTER_SPREAD - 1) : 1);
+
+  return footprints.map(({ index, column, row, columns, rows: tall }) => {
+    const left = upTo(tracks.columns, column) * 100;
+    const right = upTo(tracks.columns, column + columns) * 100;
+    const top = upTo(tracks.rows, row) * 100;
+    const bottom = upTo(tracks.rows, row + tall) * 100;
+    const firstWidth = (tracks.columns[column] ?? 0) * 100;
+    const lastWidth = (tracks.columns[column + columns - 1] ?? 0) * 100;
+    const firstHeight = (tracks.rows[row] ?? 0) * 100;
+    const lastHeight = (tracks.rows[row + tall - 1] ?? 0) * 100;
+
+    const x = left + margin() * firstWidth;
+    const y = top + margin() * firstHeight;
+    return {
+      index,
+      x,
+      y,
+      width: right - margin() * lastWidth - x,
+      height: bottom - margin() * lastHeight - y,
+    };
+  });
 }
 
 /** True when two placements share any area. By construction they never do; this checks it. */
@@ -342,7 +431,7 @@ function fixed(count: number, pattern: Pattern): { placements: Placement[]; rows
     };
   }
 
-  return { rows, placements: toPlacements(footprints, pattern, rows) };
+  return { rows, placements: toPlacements(footprints, evenTracks(pattern, rows)) };
 }
 
 interface Attempt {
@@ -377,7 +466,9 @@ function layOut(aspects: number[], pattern: Pattern, seed: number): Attempt {
   }
 
   if (best) {
-    const placements = toPlacements(best.footprints, pattern, rows);
+    /* A generator of its own, so the tracks do not change which arrangement the seed picks. */
+    const shape = generator(seed ^ 0x9e3779b9);
+    const placements = toPlacements(best.footprints, tracksFor(pattern, rows, shape), shape);
     if (withinLimits(placements)) return { placements, rows, fallback: false };
   }
 
