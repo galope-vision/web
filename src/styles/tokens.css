@@ -88,6 +88,11 @@
   --ratio-dice-frame: 1.081;
   /* The least height the pile of covers on the projects list gets, on a very short window. */
   --size-covers-min-height: 30rem;
+  /*
+   * A project page in its "Menos info" state keeps a lane this wide down its left side for the
+   * pinned title, Más Info and VOLVER, so nothing ever scrolls under them.
+   */
+  --size-less-lane: 10rem;
   --size-logo-width: 321px;
   --size-logo-height: 40px;
 

@@ -117,8 +117,9 @@ On click it spins and navigates to a random project from the `inDice` pool (clie
   mobile). Panel: title, description, "Partes del proyecto" links that scroll to their sections
   (the one being read turns red), credits, and at its foot Más/Menos Info above VOLVER. Menos
   Info folds the details away with an opacity/transform animation, and from 48rem up the
-  collage switches to a third, full-width layout (each photo travels to its new place) that keeps the title, dice and
-  actions clear.
+  collage switches to a third, wider layout (each photo travels to its new place). The title and
+  actions stay pinned on the left, in a lane (`--size-less-lane`) the whole page keeps clear, so
+  no photo, video or section ever passes under text.
 - Info: the highlight images overlap in a small stepped grid on the right; hovering/focusing a
   highlighted word brings its image to the front (straightened, 1.03) and dims the rest to 60%.
 See `docs/spec.md` for each page.
@@ -128,7 +129,8 @@ See `docs/spec.md` for each page.
 Seeded, constrained random layout computed at build time (`src/lib/collage.ts`); the only JS picks
 one of its precomputed arrangements (ADR 0014):
 - Cells on the 4-column grid (2 columns on mobile). Nothing is kept free under the dice: it sits
-  over the photos. In «Menos info» the title's and the buttons' cells stay free.
+  over the photos. In «Menos info» the pinned title and buttons get a lane of their own on the
+  left, down the whole page, so nothing scrolls under them.
 - Columns and rows of uneven size, drawn per arrangement, and every side of every image draws
   its own edge, from 8 % of the cell past it (over the neighbour) to 4 % short of it, so the gaps
   are uneven and images may overlap a little (ADR 0014). Hover dims the others with a black veil,

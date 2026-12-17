@@ -27,8 +27,10 @@ visit (decided 2026-12-17, over rotating while the page is open and over hand-dr
 - Images may overlap a little, and nothing is kept free under the dice any more: it sits over
   the photos, so the top row has no black hole (decided the same day). Squarish images may
   take 2×2 cells and two spare cells keep eight images on three rows, so the photos stay big
-  and the collage fills its height. In «Menos info» the title's and the buttons' cells stay
-  free. Since images overlap, hovering one dims the others with a black veil, as on the pile
+  and the collage fills its height. In «Menos info» the pinned title,
+  Más Info and VOLVER get a lane of their own down the left side of the whole page
+  (`--size-less-lane`), instead of free cells in the first screen of the collage, which only
+  kept them clear until the page scrolled. Since images overlap, hovering one dims the others with a black veil, as on the pile
   of covers, rather than with opacity.
 - Without JavaScript the first arrangement shows. `collageSeed` still reshuffles: it changes all
   five.
