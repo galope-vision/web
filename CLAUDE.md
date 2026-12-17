@@ -107,9 +107,9 @@ it is fixed at the top (sticky under the nav on mobile), rolls once after load a
 scroll, frame by frame, forwards down/right and backwards up/left (a sprite sheet on a canvas).
 On click it spins and navigates to a random project from the `inDice` pool (client-side random).
 - Projects list: grouped by `group`, title + (type); the covers sit to the right of the list,
-  never under it (below it on mobile), as a pile: every cover, overlapping, filling the column
-  from the nav to the logo (`pile()` in `collage.ts`), dimmed by a black veil rather than by
-  opacity so the one underneath never shows through; hover/focus on a row fades in that
+  never under it (below it on mobile), as a pile: every cover, filling the column from the nav
+  to the logo with a little uneven air between them (2–7 % of each cell per side, `pile()` in
+  `collage.ts`), dimmed by a black veil rather than by opacity; hover/focus on a row fades in that
   project's collage (200 ms) and the pile out.
 - Project detail: info panel on the left, pinned while scrolling from 48rem up; the main video
   (if any: a facade that loads the YouTube/Vimeo player on click, or a poster linking out),

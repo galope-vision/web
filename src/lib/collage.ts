@@ -563,22 +563,21 @@ export function collageVariants(
 }
 
 /*
- * The covers on the projects list (src/components/ProjectList.astro) are not a collage of
- * separate prints but a pile of them: every project's cover, all of them, overlapping so that
- * no black shows between them, from the top of the column (the height of the dice) to the logo.
+ * The covers on the projects list (src/components/ProjectList.astro): every project's cover, all
+ * of them, from the top of the column (the height of the dice) to the logo.
  *
  * The box is cut into rows of cells, as many cells as covers; the rows that come up short take
- * wider cells, so the cells tile the box exactly. Each cover is then grown past its cell and
- * nudged off its centre, and the order they are stacked in is shuffled. Grown by more than
- * twice the nudge, a cover always still covers its whole cell, so the box comes out covered
- * whatever the seed; the growth is what makes the neighbours overlap, like prints on a table.
+ * wider cells, so the cells tile the box exactly. Each cover then keeps a margin of its own on
+ * each side of its cell, as the photos of a project's collage do but narrower, so there is a
+ * little uneven air between the covers and their edges do not line up, while the column still
+ * reads as full.
  */
 
-/** How much bigger than its cell a cover is, as a share of the cell. */
-const PILE_GROWTH = 0.4;
+/** The least and the most a cover falls short of its cell on an inner side, as a share of it. */
+const PILE_AIR: [number, number] = [0.02, 0.07];
 
-/** How far off its cell's centre a cover may land, as a share of the cell, either way. */
-const PILE_NUDGE = 0.12;
+/** The most a cover falls short of the box on one of its outer sides, as a share of its cell. */
+const PILE_EDGE = 0.03;
 
 export interface PileLayout {
   /** Four columns, used from 48rem up. */
@@ -610,26 +609,40 @@ function pileOf(count: number, columns: number, random: () => number): Placement
     }
   });
 
-  const clamp = (value: number, size: number): number => Math.min(Math.max(value, 0), 100 - size);
-  const nudge = (): number => (random() * 2 - 1) * PILE_NUDGE;
+  const lastRow = rows - 1;
+  const margin = (outer: boolean): number => {
+    const [least, most] = outer ? [0, PILE_EDGE] : PILE_AIR;
+    return least + random() * (most - least);
+  };
 
-  return shuffle(
+  /* Which cover lands in which cell: shuffled, so the list's order does not show. */
+  const owners = shuffle(
     cells.map((_, index) => index),
     random,
-  ).map((cellIndex, index) => {
-    const cell = cells[cellIndex] ?? { x: 0, y: 0, width: 100, height: 100 };
-    const width = Math.min(cell.width * (1 + PILE_GROWTH), 100);
-    const tall = Math.min(cell.height * (1 + PILE_GROWTH), 100);
-    const centreX = cell.x + cell.width * (0.5 + nudge());
-    const centreY = cell.y + cell.height * (0.5 + nudge());
+  );
+
+  let row = 0;
+  let before = 0;
+  const placements = cells.map((cell, index) => {
+    /* Which row this cell is in, and whether it is the first or last of it. */
+    while (index >= before + (perRow[row] ?? columns)) {
+      before += perRow[row] ?? columns;
+      row += 1;
+    }
+    const first = index === before;
+    const last = index === before + (perRow[row] ?? columns) - 1;
+
+    const x = cell.x + margin(first) * cell.width;
+    const y = cell.y + margin(row === 0) * cell.height;
     return {
       index,
-      x: clamp(centreX - width / 2, width),
-      y: clamp(centreY - tall / 2, tall),
-      width,
-      height: tall,
+      x,
+      y,
+      width: cell.x + cell.width - margin(last) * cell.width - x,
+      height: cell.y + cell.height - margin(row === lastRow) * cell.height - y,
     };
   });
+  return placements.map((placement, cell) => ({ ...placement, index: owners[cell] ?? cell }));
 }
 
 /** The pile of covers for the projects list. Every image goes in: there is no maximum. */
