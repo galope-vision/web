@@ -128,6 +128,8 @@ See `docs/spec.md` for each page.
 Seeded, constrained random layout computed at build time (`src/lib/collage.ts`); the only JS picks
 one of its precomputed arrangements (ADR 0014):
 - Cells on the 4-column grid (2 columns on mobile); dice and logo zones reserved.
+- Columns and rows of uneven size, drawn per arrangement, and an uneven gutter on each side of
+  every image, so the gaps and edges do not line up (ADR 0014).
 - One area per image: a single cell, or a double one (tall for tall images, wide for wide ones),
   chosen at random; the arrangement that leaves fewest cells empty wins, with no spare row. Each
   image fills its area minus a gutter (cropped by `focus`). Images never overlap and the grid comes

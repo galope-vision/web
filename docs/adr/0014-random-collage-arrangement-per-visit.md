@@ -20,6 +20,12 @@ visit (decided 2026-12-17, over rotating while the page is open and over hand-dr
   `Math.random()` and writes its numbers over the first, before the images' entrance, so
   nothing visibly jumps. A per-project collage of the list is cloned from a `<template>`, and
   its script runs when it is put into the page.
+- Each arrangement also draws its own grid (decided 2026-12-17): column widths within 25 % of
+  an even share and row heights within 20 %, and a margin of its own on each side of every
+  image, between 1 and 3.5 times the old gutter, so the gaps are uneven and the edges do not
+  line up. The draws that would bring an image under the dice, the title or the Más Info and
+  VOLVER buttons are rejected. Images still never overlap, and never come closer than on the
+  even grid.
 - Without JavaScript the first arrangement shows. `collageSeed` still reshuffles: it changes all
   five.
 
