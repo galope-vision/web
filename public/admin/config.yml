@@ -310,7 +310,7 @@ collections:
         default: 0
         required: false
         i18n: duplicate
-        hint: Cambiá el número para mezclar la composición del collage.
+        hint: El collage se muestra cada vez en una de cinco composiciones al azar. Cambiá el número para mezclar las cinco.
       - name: order
         label: Orden
         widget: number

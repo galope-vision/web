@@ -428,6 +428,57 @@ export function collage(
 }
 
 /*
+ * A collage comes in a handful of arrangements, and each visit to the page shows one of them at
+ * random (src/components/Collage.astro), so a project looks a little different every time it
+ * is opened. They are all still decided here, at build time: the visitor's browser only picks
+ * one, and the build, the preview and production all offer the same set.
+ */
+
+/** How many arrangements each collage offers. */
+export const LAYOUT_VARIANTS = 5;
+
+/** A cheap fingerprint of an arrangement, to keep two identical ones out of the same set. */
+function signature(layout: CollageLayout): string {
+  return [layout.wide, layout.narrow, layout.full]
+    .map((placements) =>
+      placements.map(({ index, x, y, width, height }) =>
+        [index, x, y, width, height].map((value) => value.toFixed(2)).join(':'),
+      ),
+    )
+    .join('|');
+}
+
+/**
+ * The arrangements of one collage. The first is the one the seed alone gives — what a visitor
+ * with no JavaScript sees, and the same one `collage()` returns — and the others come from the
+ * seed with a counter after it. A set of few images may not have five different arrangements
+ * in it; then it offers fewer rather than the same one twice.
+ */
+export function collageVariants(
+  images: CollageImage[],
+  seed: string,
+  options: { openTop?: boolean } = {},
+): CollageLayout[] {
+  const first = collage(images, seed, options);
+  const variants = [first];
+  const seen = new Set([signature(first)]);
+
+  for (
+    let attempt = 1;
+    variants.length < LAYOUT_VARIANTS && attempt < LAYOUT_VARIANTS * 4;
+    attempt += 1
+  ) {
+    const variant = collage(images, `${seed}~${attempt}`, options);
+    const key = signature(variant);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    variants.push(variant);
+  }
+
+  return variants;
+}
+
+/*
  * The covers on the projects list (src/components/ProjectList.astro) are not a collage of
  * separate prints but a pile of them: every project's cover, all of them, overlapping so that
  * no black shows between them, from the top of the column (the height of the dice) to the logo.
