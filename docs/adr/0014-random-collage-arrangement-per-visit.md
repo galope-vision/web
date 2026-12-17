@@ -21,11 +21,15 @@ visit (decided 2026-12-17, over rotating while the page is open and over hand-dr
   nothing visibly jumps. A per-project collage of the list is cloned from a `<template>`, and
   its script runs when it is put into the page.
 - Each arrangement also draws its own grid (decided 2026-12-17): column widths within 25 % of
-  an even share and row heights within 20 %, and a margin of its own on each side of every
-  image, between 1 and 3.5 times the old gutter, so the gaps are uneven and the edges do not
-  line up. The draws that would bring an image under the dice, the title or the Más Info and
-  VOLVER buttons are rejected. Images still never overlap, and never come closer than on the
-  even grid.
+  an even share and row heights within 20 %, and an edge of its own on each side of every
+  image, from 8 % of the cell past it to 4 % short of it (flush to 4 % on the collage's own
+  edges), so the gaps are uneven and the edges do not line up.
+- Images may overlap a little, and nothing is kept free under the dice any more: it sits over
+  the photos, so the top row has no black hole (decided the same day). Squarish images may
+  take 2×2 cells and two spare cells keep eight images on three rows, so the photos stay big
+  and the collage fills its height. In «Menos info» the title's and the buttons' cells stay
+  free. Since images overlap, hovering one dims the others with a black veil, as on the pile
+  of covers, rather than with opacity.
 - Without JavaScript the first arrangement shows. `collageSeed` still reshuffles: it changes all
   five.
 
