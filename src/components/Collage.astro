@@ -284,18 +284,23 @@ function drift(index: number): string {
         );
       }
 
+      /*
+       * A photograph sits in a box of its own too, which takes the placement and the motion:
+       * the box is what the veil that dims it (below) hangs from, which an `<img>` cannot.
+       */
       return (
-        <Image
-          class="item"
-          data-enter
-          data-viewer-open={item.viewer}
-          src={item.image}
-          alt={item.alt}
-          widths={[320, 640, 960]}
-          sizes={sizes(wide, narrow, full)}
-          {...load}
-          style={`${place}; ${focus}`}
-        />
+        <span class="item" data-enter style={place}>
+          <Image
+            class="photo"
+            data-viewer-open={item.viewer}
+            src={item.image}
+            alt={item.alt}
+            widths={[320, 640, 960]}
+            sizes={sizes(wide, narrow, full)}
+            {...load}
+            style={focus}
+          />
+        </span>
       );
     })}
   </div>
@@ -346,7 +351,8 @@ function drift(index: number): string {
    * placement, with the photograph filling it; everything said about `.item` below applies to
    * the link.
    */
-  .link {
+  .link,
+  span.item {
     display: block;
   }
 
@@ -486,14 +492,32 @@ function drift(index: number): string {
    * `:not(:hover)` rather than dimming everything and undoing it on the hovered one, which
    * loses on specificity and dims the image being pointed at along with the rest.
    */
-  .collage:not([data-covers]) .item {
-    transition:
-      scale var(--dur-fast) var(--ease-out),
-      opacity var(--dur-fast) var(--ease-out);
+  /*
+   * The images may overlap a little, so the others are taken back by laying the page's black
+   * over them, as the covers are, rather than by making them see-through, which showed the one
+   * underneath. The veil is what fades, so only opacity is animated. The collage is a stacking
+   * context of its own, so the image pointed at never climbs over the dice or the nav.
+   */
+  .collage:not([data-covers]) {
+    isolation: isolate;
   }
 
-  .collage:not([data-covers]):hover .item:not(:hover) {
-    opacity: var(--opacity-collage-dimmed);
+  .collage:not([data-covers]) .item {
+    transition: scale var(--dur-fast) var(--ease-out);
+  }
+
+  .collage:not([data-covers]) .item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-bg);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .collage:not([data-covers]):hover .item:not(:hover)::after {
+    opacity: calc(1 - var(--opacity-collage-dimmed));
   }
 
   .collage:not([data-covers]) .item:hover {

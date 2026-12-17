@@ -7,12 +7,14 @@
  * two wide for a wide one. Which images get the double size and where everything lands is
  * random, and among the arrangements that fit, the one that leaves fewest cells empty wins, so
  * the images fill the grid instead of floating in it. Every image fills its whole area, minus a
- * gutter, cropped from its `focus`. The areas never share a cell, so images never overlap: a
- * random grid, as in the «PROYECTOS» page of the Figma.
+ * gutter, cropped from its `focus`. The areas never share a cell: a random grid, as in the
+ * «PROYECTOS» page of the Figma.
  *
  * The grid is not a ruled one, though. Each arrangement draws its own column widths and row
- * heights around the even ones, and every image keeps a different margin on each side, so the
- * gaps come out uneven and the edges of neighbouring images do not quite line up.
+ * heights around the even ones, and every side of every image draws its own edge: a little
+ * short of its cell, leaving a gap, or a little past it, over the neighbour. So the gaps come
+ * out uneven, some images overlap a bit, and the edges do not line up. Nothing is kept free
+ * under the dice: it sits over the photos, as the nav does.
  *
  * Everything here is pure and deterministic: the same seed and the same images always give the
  * same layout, so the build, the preview and production cannot disagree, and there is no
@@ -25,17 +27,17 @@ import type { Focus } from './options';
 export const MAX_IMAGES = 8;
 
 /**
- * The margin every area keeps on each side, as a share of one cell. Two neighbours are at least
- * twice this apart, which leaves room for the idle drift (±6 px) and the hover (scale 1.03)
- * without either one making an image touch the next.
+ * The margin an image keeps on each side, as a share of the cell on that side: the even one of
+ * the fixed composition, and the most a side may fall short of its cell in an arrangement.
  */
 const GUTTER = 0.04;
 
 /**
- * The most an image's margin on one side may be, as a multiple of `GUTTER`. Each side draws its
- * own between the two, which is what puts the gaps out of line.
+ * How far past its cell, over the neighbour, a side may reach, as a share of the cell. Each
+ * inner side draws its edge between this overlap and `GUTTER` short; the sides on the edge of
+ * the collage stay inside it.
  */
-const GUTTER_SPREAD = 3.5;
+const OVERLAP = 0.08;
 
 /**
  * How far a column may stray from an even share of the width, and a row from an even share of
@@ -47,7 +49,7 @@ const ROW_SPREAD = 0.2;
 /** How many draws of column widths to try before keeping even ones. */
 const TRACK_ATTEMPTS = 50;
 
-/** How likely a tall or wide image is to get the double size on each try. */
+/** How likely an image is to get its bigger size on each try. */
 const DOUBLE = 0.6;
 
 /** How many arrangements to try before keeping the one that fills the most cells. */
@@ -123,6 +125,11 @@ interface Pattern {
   /** Cells an image may not take, as a function of how many rows the pattern ended up with. */
   reserve: (rows: number) => Cell[];
   /**
+   * Cells more than the images need, for the doubles to take, so the collage keeps the height
+   * it was drawn for.
+   */
+  spare: number;
+  /**
    * Whether a draw of column widths (shares of 1, left to right) still keeps the reserved
    * places clear of what sits over them. Without it any draw goes.
    */
@@ -135,50 +142,39 @@ function upTo(columns: number[], count: number): number {
 }
 
 /*
- * From 48rem up the collage sits to the right of the info panel, as in the Figma, and the dice
- * is pinned to the middle of the viewport. Where that lands in the collage depends on the
- * width of the screen: in the first column on a narrow one, the second on a wide one (at 1366
- * it covers x = 629–720, which is the second column of a collage starting at 380). Both are
- * kept free in the top row. The logo lives in its own row at the bottom of the shell
+ * From 48rem up the collage sits to the right of the info panel, as in the Figma. The dice is
+ * pinned to the middle of the viewport, over the photos: nothing is kept free under it, or it
+ * left a black hole in the top row. The logo lives in its own row at the bottom of the shell
  * (src/layouts/Base.astro), below the collage rather than over it.
  *
- * The cell is 1.12 : 1 so that three rows — eight images plus the two reserved cells — fill the
- * room the design gives the collage at 1366 × 768: about 990 × 655 between the panel, the
- * header and the logo.
+ * The cell is 1.12 : 1 so that three rows fill the room the design gives the collage at
+ * 1366 × 768: about 990 × 655 between the panel, the header and the logo. Eight images take
+ * three rows thanks to two spare cells, which the doubles fill.
  */
 const WIDE: Pattern = {
   columns: 4,
   cellAspect: 1.12,
-  reserve: () => [
-    { column: 0, row: 0 },
-    { column: 1, row: 0 },
-  ],
-  /* The two free cells must still reach the middle of the collage, where the dice may be. */
-  accepts: (columns) => upTo(columns, 2) >= 0.5,
+  reserve: () => [],
+  spare: 2,
 };
 
 /*
  * A project page with its panel folded away ("Menos info", from 48rem up): the collage spans the
  * whole screen, as in the «menos info» frames of the Figma, and what is left of the panel sits
- * over it. Kept free: the title in the top-left cell, the dice over the middle of the top row
- * (the line between the second and third columns, at any width), and Más Info with VOLVER in
- * the bottom-left cell. The cell is 1.43 : 1 so three rows fill about 1333 × 700, the screen
- * below the nav row at 1366 × 768.
+ * over it. Kept free, so they stay legible: the title in the top-left cell, and Más Info with
+ * VOLVER in the bottom-left cell. The dice sits over the photos. The cell is 1.43 : 1 so three
+ * rows fill about 1333 × 700, the screen below the nav row at 1366 × 768.
  */
 const FULL: Pattern = {
   columns: 4,
   cellAspect: 1.43,
   reserve: (rows) => [
     { column: 0, row: 0 },
-    { column: 1, row: 0 },
-    { column: 2, row: 0 },
     { column: 0, row: Math.max(rows - 1, 0) },
   ],
-  /*
-   * The first column keeps at least its even share, for the title and the buttons, and the
-   * free top row reaches well past the middle of the screen, where the dice is.
-   */
-  accepts: (columns) => upTo(columns, 1) >= 0.25 && upTo(columns, 3) >= 0.6,
+  spare: 2,
+  /* The first column keeps at least its even share, for the title and the buttons. */
+  accepts: (columns) => upTo(columns, 1) >= 0.25,
 };
 
 /*
@@ -186,11 +182,11 @@ const FULL: Pattern = {
  * The video starts below the dice and the title, so the collage's top row is clear of both and
  * keeping it free would only leave a hole under the video. The buttons' corner stays reserved.
  */
-const WIDE_OPEN: Pattern = { ...WIDE, reserve: () => [], accepts: undefined };
+const WIDE_OPEN: Pattern = { ...WIDE, spare: 0 };
 const FULL_OPEN: Pattern = {
   ...FULL,
   reserve: (rows) => [{ column: 0, row: Math.max(rows - 1, 0) }],
-  accepts: (columns) => upTo(columns, 1) >= 0.25,
+  spare: 0,
 };
 
 /* Below 48rem the dice sits above the content instead of over it, so nothing is reserved. */
@@ -198,15 +194,19 @@ const NARROW: Pattern = {
   columns: 2,
   cellAspect: 1,
   reserve: () => [],
+  spare: 0,
 };
 
 const SINGLE: Size = { columns: 1, rows: 1 };
 
-/** The double size an image may take, by shape, or none for a squarish one. */
-function doubleOf(aspect: number): Size | undefined {
+/**
+ * The bigger size an image may take, by shape: two cells tall, two wide, or, for a squarish
+ * one, two by two.
+ */
+function doubleOf(aspect: number): Size {
   if (aspect < 0.9) return { columns: 1, rows: 2 };
   if (aspect > 1.15) return { columns: 2, rows: 1 };
-  return undefined;
+  return { columns: 2, rows: 2 };
 }
 
 /** FNV-1a, so that a slug and a number become one number to seed the generator with. */
@@ -345,13 +345,20 @@ function evenTracks(pattern: Pattern, rows: number): Tracks {
 }
 
 /**
- * Cells to percentages: every image fills its area, minus a margin on each side. The margin is
- * a share of the cell on that side, and with `random` each side draws its own, between
- * `GUTTER` and `GUTTER_SPREAD` times it, so two images are never closer than they were on the
- * even grid but the gaps between them vary.
+ * Cells to percentages: every image fills its area, give or take a margin on each side. The
+ * margin is a share of the cell on that side. With `random`, each inner side draws its own,
+ * from `OVERLAP` past the cell to `GUTTER` short of it, and each side on the edge of the
+ * collage from flush to `GUTTER` short, so nothing spills out of the box. Without it, every
+ * side keeps `GUTTER`.
  */
 function toPlacements(footprints: Footprint[], tracks: Tracks, random?: () => number): Placement[] {
-  const margin = (): number => GUTTER * (random ? 1 + random() * (GUTTER_SPREAD - 1) : 1);
+  const margin = (outer: boolean): number => {
+    if (!random) return GUTTER;
+    const least = outer ? 0 : -OVERLAP;
+    return least + random() * (GUTTER - least);
+  };
+  const lastColumn = tracks.columns.length;
+  const lastRow = tracks.rows.length;
 
   return footprints.map(({ index, column, row, columns, rows: tall }) => {
     const left = upTo(tracks.columns, column) * 100;
@@ -363,44 +370,39 @@ function toPlacements(footprints: Footprint[], tracks: Tracks, random?: () => nu
     const firstHeight = (tracks.rows[row] ?? 0) * 100;
     const lastHeight = (tracks.rows[row + tall - 1] ?? 0) * 100;
 
-    const x = left + margin() * firstWidth;
-    const y = top + margin() * firstHeight;
+    const x = left + margin(column === 0) * firstWidth;
+    const y = top + margin(row === 0) * firstHeight;
     return {
       index,
       x,
       y,
-      width: right - margin() * lastWidth - x,
-      height: bottom - margin() * lastHeight - y,
+      width: right - margin(column + columns === lastColumn) * lastWidth - x,
+      height: bottom - margin(row + tall === lastRow) * lastHeight - y,
     };
   });
 }
 
-/** True when two placements share any area. By construction they never do; this checks it. */
-function overlaps(a: Placement, b: Placement): boolean {
+/** True when every image is inside the box and has a size. */
+function withinLimits(placements: Placement[]): boolean {
   const epsilon = 1e-6;
-  return (
-    Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > epsilon &&
-    Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > epsilon
+  return placements.every(
+    ({ x, y, width, height }) =>
+      width > 0 &&
+      height > 0 &&
+      x >= -epsilon &&
+      y >= -epsilon &&
+      x + width <= 100 + epsilon &&
+      y + height <= 100 + epsilon,
   );
 }
 
-function withinLimits(placements: Placement[]): boolean {
-  for (let i = 0; i < placements.length; i += 1) {
-    for (let j = i + 1; j < placements.length; j += 1) {
-      const a = placements[i];
-      const b = placements[j];
-      if (a && b && overlaps(a, b)) return false;
-    }
-  }
-  return true;
-}
-
 /**
- * Just enough rows for every image to have a cell of its own. No spare row: the double sizes
- * are what takes up the room left over, so the grid comes out full rather than gappy.
+ * Just enough rows for every image to have a cell of its own, plus the pattern's spare cells.
+ * No spare row: the bigger sizes are what takes up the room left over, so the grid comes out
+ * full rather than gappy.
  */
 function rowsFor(count: number, pattern: Pattern): number {
-  const reserved = pattern.reserve(0).length;
+  const reserved = pattern.reserve(0).length + pattern.spare;
   return Math.max(1, Math.ceil((count + reserved) / pattern.columns));
 }
 
@@ -453,8 +455,7 @@ function layOut(aspects: number[], pattern: Pattern, seed: number): Attempt {
 
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
     const sizes = aspects.map((aspect) => {
-      const double = doubleOf(aspect);
-      return double && random() < DOUBLE ? double : SINGLE;
+      return random() < DOUBLE ? doubleOf(aspect) : SINGLE;
     });
 
     const footprints = place(sizes, pattern, rows, random);

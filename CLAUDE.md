@@ -127,13 +127,16 @@ See `docs/spec.md` for each page.
 
 Seeded, constrained random layout computed at build time (`src/lib/collage.ts`); the only JS picks
 one of its precomputed arrangements (ADR 0014):
-- Cells on the 4-column grid (2 columns on mobile); dice and logo zones reserved.
-- Columns and rows of uneven size, drawn per arrangement, and an uneven gutter on each side of
-  every image, so the gaps and edges do not line up (ADR 0014).
-- One area per image: a single cell, or a double one (tall for tall images, wide for wide ones),
-  chosen at random; the arrangement that leaves fewest cells empty wins, with no spare row. Each
-  image fills its area minus a gutter (cropped by `focus`). Images never overlap and the grid comes
-  out full (the «PROYECTOS» page of the Figma).
+- Cells on the 4-column grid (2 columns on mobile). Nothing is kept free under the dice: it sits
+  over the photos. In «Menos info» the title's and the buttons' cells stay free.
+- Columns and rows of uneven size, drawn per arrangement, and every side of every image draws
+  its own edge, from 8 % of the cell past it (over the neighbour) to 4 % short of it, so the gaps
+  are uneven and images may overlap a little (ADR 0014). Hover dims the others with a black veil,
+  not opacity, so the one underneath never shows through.
+- One area per image: a single cell, or a bigger one (tall for tall images, wide for wide ones,
+  2×2 for squarish ones), chosen at random; the arrangement that leaves fewest cells empty wins.
+  Spare cells keep three rows for eight images, so the collage fills the height (cropped by
+  `focus`; the «PROYECTOS» page of the Figma).
 - Seed = slug + `collageSeed`. Each collage offers 5 arrangements (the seed, then the seed plus a
   counter); every visit shows one at random, picked by an inline script before paint. With no JS,
   the first. Editors bump `collageSeed` to get a new set of five.
