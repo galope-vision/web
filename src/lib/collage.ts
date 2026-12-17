@@ -426,3 +426,90 @@ export function collage(
     fallback: wide.fallback || narrow.fallback || full.fallback,
   };
 }
+
+/*
+ * The covers on the projects list (src/components/ProjectList.astro) are not a collage of
+ * separate prints but a pile of them: every project's cover, all of them, overlapping so that
+ * no black shows between them, from the top of the column (the height of the dice) to the logo.
+ *
+ * The box is cut into rows of cells, as many cells as covers; the rows that come up short take
+ * wider cells, so the cells tile the box exactly. Each cover is then grown past its cell and
+ * nudged off its centre, and the order they are stacked in is shuffled. Grown by more than
+ * twice the nudge, a cover always still covers its whole cell, so the box comes out covered
+ * whatever the seed; the growth is what makes the neighbours overlap, like prints on a table.
+ */
+
+/** How much bigger than its cell a cover is, as a share of the cell. */
+const PILE_GROWTH = 0.4;
+
+/** How far off its cell's centre a cover may land, as a share of the cell, either way. */
+const PILE_NUDGE = 0.12;
+
+export interface PileLayout {
+  /** Four columns, used from 48rem up. */
+  wide: Placement[];
+  /** Two columns, used below 48rem. */
+  narrow: Placement[];
+  /** Stacking order of each image, by index: 1 is at the bottom of the pile. */
+  layers: number[];
+  /** Width ÷ height of the two-column box; the wide one takes the height of its column. */
+  narrowAspect: number;
+}
+
+function pileOf(count: number, columns: number, random: () => number): Placement[] {
+  const rows = Math.max(1, Math.ceil(count / columns));
+  /* Which rows come up short, and by how many: spread at random, one cell each. */
+  const perRow = Array<number>(rows).fill(columns);
+  const short = shuffle(
+    Array.from({ length: rows }, (_, row) => row),
+    random,
+  ).slice(0, rows * columns - count);
+  for (const row of short) perRow[row] = (perRow[row] ?? columns) - 1;
+
+  const cells: { x: number; y: number; width: number; height: number }[] = [];
+  const height = 100 / rows;
+  perRow.forEach((inRow, row) => {
+    const width = 100 / inRow;
+    for (let column = 0; column < inRow; column += 1) {
+      cells.push({ x: column * width, y: row * height, width, height });
+    }
+  });
+
+  const clamp = (value: number, size: number): number => Math.min(Math.max(value, 0), 100 - size);
+  const nudge = (): number => (random() * 2 - 1) * PILE_NUDGE;
+
+  return shuffle(
+    cells.map((_, index) => index),
+    random,
+  ).map((cellIndex, index) => {
+    const cell = cells[cellIndex] ?? { x: 0, y: 0, width: 100, height: 100 };
+    const width = Math.min(cell.width * (1 + PILE_GROWTH), 100);
+    const tall = Math.min(cell.height * (1 + PILE_GROWTH), 100);
+    const centreX = cell.x + cell.width * (0.5 + nudge());
+    const centreY = cell.y + cell.height * (0.5 + nudge());
+    return {
+      index,
+      x: clamp(centreX - width / 2, width),
+      y: clamp(centreY - tall / 2, tall),
+      width,
+      height: tall,
+    };
+  });
+}
+
+/** The pile of covers for the projects list. Every image goes in: there is no maximum. */
+export function pile(images: CollageImage[], seed: string): PileLayout {
+  const count = images.length;
+  if (count === 0) return { wide: [], narrow: [], layers: [], narrowAspect: 1 };
+
+  const random = generator(hash(seed));
+  const wide = pileOf(count, WIDE.columns, random);
+  const narrow = pileOf(count, NARROW.columns, random);
+  const layers = shuffle(
+    Array.from({ length: count }, (_, index) => index + 1),
+    random,
+  );
+  const narrowRows = Math.ceil(count / NARROW.columns);
+
+  return { wide, narrow, layers, narrowAspect: (NARROW.columns * NARROW.cellAspect) / narrowRows };
+}

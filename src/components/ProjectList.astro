@@ -146,6 +146,18 @@ const generalSeed = projects.map(({ slug }) => slug).join('-');
     gap: var(--space-2);
   }
 
+  /*
+   * From 48rem up the stage takes the whole height between the nav and the logo, so the pile
+   * of covers beside the list can fill it, top to bottom, with no black left at the height of
+   * the dice.
+   */
+  @media (width >= 48rem) {
+    .stage {
+      height: 100%;
+      min-height: var(--size-covers-min-height);
+    }
+  }
+
   .stage > .list {
     grid-area: 1 / 1;
   }
@@ -162,8 +174,6 @@ const generalSeed = projects.map(({ slug }) => slug).join('-');
 
     .stage > .collages {
       grid-area: 1 / 2;
-      align-self: start;
-      padding-top: var(--space-1);
     }
 
     .stage > .list {
@@ -177,6 +187,29 @@ const generalSeed = projects.map(({ slug }) => slug).join('-');
 
   .collages > :global(*) {
     grid-area: 1 / 1;
+  }
+
+  /*
+   * The pile fills the column; a project's own collage keeps its shape and sits at the top of
+   * it. While a project's collage is showing, the pile fades out from under it, or the covers
+   * would show through every gap of the project's grid.
+   */
+  @media (width >= 48rem) {
+    .collages {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .collages > .swap {
+      align-self: start;
+    }
+  }
+
+  .collages > :global(.collage) {
+    transition: opacity var(--dur-swap) var(--ease-out);
+  }
+
+  .collages:has(> .swap.is-visible) > :global(.collage) {
+    opacity: 0;
   }
 
   /*

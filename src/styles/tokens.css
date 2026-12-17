@@ -86,6 +86,8 @@
    * roll: 533 px of frame for 493 px of dice in the design team's export.
    */
   --ratio-dice-frame: 1.081;
+  /* The least height the pile of covers on the projects list gets, on a very short window. */
+  --size-covers-min-height: 30rem;
   --size-logo-width: 321px;
   --size-logo-height: 40px;
 

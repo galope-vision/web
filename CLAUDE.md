@@ -106,9 +106,11 @@ in CSS, to keep the texture): it rolls all the time on the holding page (animate
 it is fixed at the top (sticky under the nav on mobile), rolls once after load and then follows the
 scroll, frame by frame, forwards down/right and backwards up/left (a sprite sheet on a canvas).
 On click it spins and navigates to a random project from the `inDice` pool (client-side random).
-- Projects list: grouped by `group`, title + (type); the collage sits to the right of the list,
-  never under it (below it on mobile); hover/focus on a row fades in that project's collage
-  (200 ms) over the general one.
+- Projects list: grouped by `group`, title + (type); the covers sit to the right of the list,
+  never under it (below it on mobile), as a pile: every cover, overlapping, filling the column
+  from the nav to the logo (`pile()` in `collage.ts`), dimmed by a black veil rather than by
+  opacity so the one underneath never shows through; hover/focus on a row fades in that
+  project's collage (200 ms) and the pile out.
 - Project detail: info panel on the left, pinned while scrolling from 48rem up; the main video
   (if any: a facade that loads the YouTube/Vimeo player on click, or a poster linking out),
   collage and the Fotos/Vídeos/Proceso sections in the right column, never under the text (one column on
