@@ -373,19 +373,28 @@ const s = t(locale);
     color: var(--color-accent-text);
   }
 
+  /*
+   * Two columns, always: the role on the left, the name on the right, every name starting at
+   * the same indent down the list. The columns belong to the list and each row takes them
+   * through `subgrid`; with a grid per row, each row sized its own first column, so the names
+   * started wherever their role happened to end.
+   *
+   * The role column is as wide as the longest role, up to half the panel, where a long role
+   * wraps instead of pushing its name out of line. A long name wraps in its own column too.
+   */
   .credits {
     display: grid;
-    gap: 0;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr);
+    gap: 0 var(--space-gutter);
     margin: 0;
     /* Credit rows are 17px in the design, the same step as the part links. */
     line-height: var(--lh-body);
   }
 
-  /* Role and name on one line, the name starting at the same place down the column. */
   .credit {
     display: grid;
-    grid-template-columns: minmax(6rem, max-content) 1fr;
-    gap: 0 var(--space-gutter);
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
   }
 
   .credit dd {
