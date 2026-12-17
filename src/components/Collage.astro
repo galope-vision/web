@@ -59,7 +59,7 @@ const { items, seed, priority = false, covers = false, openTop = false } = Astro
 const images: CollageImage[] = items.map(({ image }) => ({ aspect: image.width / image.height }));
 /*
  * The covers of the projects list are a pile rather than a collage (src/lib/collage.ts): every
- * cover, filling their column with a little uneven air between them. A pile has only the two layouts and a stacking
+ * cover, filling their column, some overlapping a little and some with air between them. A pile has only the two layouts and a stacking
  * order; the third layout (a project page's "Menos info") never applies to it.
  */
 const stacked = covers ? pile(images, seed) : undefined;

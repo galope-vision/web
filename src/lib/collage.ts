@@ -567,14 +567,17 @@ export function collageVariants(
  * of them, from the top of the column (the height of the dice) to the logo.
  *
  * The box is cut into rows of cells, as many cells as covers; the rows that come up short take
- * wider cells, so the cells tile the box exactly. Each cover then keeps a margin of its own on
- * each side of its cell, as the photos of a project's collage do but narrower, so there is a
- * little uneven air between the covers and their edges do not line up, while the column still
- * reads as full.
+ * wider cells, so the cells tile the box exactly. Each side of each cover then draws its own
+ * edge, a little past its cell or a little short of it, so some covers overlap their
+ * neighbours a bit and others leave some air, and no edges line up: a loose pile of prints
+ * that still fills the column. Unlike a project's collage, here they may overlap.
  */
 
-/** The least and the most a cover falls short of its cell on an inner side, as a share of it. */
-const PILE_AIR: [number, number] = [0.02, 0.07];
+/**
+ * How far an inner side of a cover lands from its cell's edge, as a share of the cell: negative
+ * is past it, over the neighbour, positive is short of it, leaving air.
+ */
+const PILE_AIR: [number, number] = [-0.08, 0.06];
 
 /** The most a cover falls short of the box on one of its outer sides, as a share of its cell. */
 const PILE_EDGE = 0.03;
