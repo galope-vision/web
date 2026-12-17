@@ -11,9 +11,9 @@
  * «PROYECTOS» page of the Figma.
  *
  * The grid is not a ruled one, though. Each arrangement draws its own column widths and row
- * heights around the even ones, and every side of every image draws its own edge: a little
- * short of its cell, leaving a gap, or a little past it, over the neighbour. So the gaps come
- * out uneven, some images overlap a bit, and the edges do not line up. Nothing is kept free
+ * heights around the even ones, and every side of every image draws its own margin, so the
+ * gaps come out uneven, there is air between the photos and the edges do not line up: prints
+ * on a table more than one solid collage. Nothing is kept free
  * under the dice: it sits over the photos, as the nav does.
  *
  * Everything here is pure and deterministic: the same seed and the same images always give the
@@ -33,11 +33,11 @@ export const MAX_IMAGES = 8;
 const GUTTER = 0.04;
 
 /**
- * How far past its cell, over the neighbour, a side may reach, as a share of the cell. Each
- * inner side draws its edge between this overlap and `GUTTER` short; the sides on the edge of
- * the collage stay inside it.
+ * The most an inner side may fall short of its cell, as a share of the cell. Each inner side
+ * draws its margin between `GUTTER` and this, so there is always air between two photos and
+ * how much varies: it should read as prints laid out on a table, not one solid collage.
  */
-const OVERLAP = 0.08;
+const AIR = 0.1;
 
 /**
  * How far a column may stray from an even share of the width, and a row from an even share of
@@ -337,17 +337,17 @@ function evenTracks(pattern: Pattern, rows: number): Tracks {
 }
 
 /**
- * Cells to percentages: every image fills its area, give or take a margin on each side. The
- * margin is a share of the cell on that side. With `random`, each inner side draws its own,
- * from `OVERLAP` past the cell to `GUTTER` short of it, and each side on the edge of the
- * collage from flush to `GUTTER` short, so nothing spills out of the box. Without it, every
- * side keeps `GUTTER`.
+ * Cells to percentages: every image fills its area, minus a margin on each side. The margin
+ * is a share of the cell on that side. With `random`, each inner side draws its own, from
+ * `GUTTER` to `AIR`, and each side on the edge of the collage from flush to `GUTTER`, so the
+ * photos never touch and the collage still reaches its edges. Without it, every side keeps
+ * `GUTTER`.
  */
 function toPlacements(footprints: Footprint[], tracks: Tracks, random?: () => number): Placement[] {
   const margin = (outer: boolean): number => {
     if (!random) return GUTTER;
-    const least = outer ? 0 : -OVERLAP;
-    return least + random() * (GUTTER - least);
+    const [least, most] = outer ? [0, GUTTER] : [GUTTER, AIR];
+    return least + random() * (most - least);
   };
   const lastColumn = tracks.columns.length;
   const lastRow = tracks.rows.length;
