@@ -579,6 +579,14 @@ export function collageVariants(
  */
 const PILE_AIR: [number, number] = [-0.08, 0.06];
 
+/**
+ * How far a cover's cell may stray from an even share of its row, and a row from an even share
+ * of the height, either way. Wider than a project's collage, so the covers come in visibly
+ * different shapes: some tall, some wide, some square.
+ */
+const PILE_COLUMN_SPREAD = 0.45;
+const PILE_ROW_SPREAD = 0.3;
+
 /** The most a cover falls short of the box on one of its outer sides, as a share of its cell. */
 const PILE_EDGE = 0.03;
 
@@ -604,12 +612,17 @@ function pileOf(count: number, columns: number, random: () => number): Placement
   for (const row of short) perRow[row] = (perRow[row] ?? columns) - 1;
 
   const cells: { x: number; y: number; width: number; height: number }[] = [];
-  const height = 100 / rows;
+  const heights = uneven(rows, PILE_ROW_SPREAD, random);
+  let top = 0;
   perRow.forEach((inRow, row) => {
-    const width = 100 / inRow;
-    for (let column = 0; column < inRow; column += 1) {
-      cells.push({ x: column * width, y: row * height, width, height });
+    const height = (heights[row] ?? 1 / rows) * 100;
+    const widths = uneven(inRow, PILE_COLUMN_SPREAD, random);
+    let left = 0;
+    for (const share of widths) {
+      cells.push({ x: left, y: top, width: share * 100, height });
+      left += share * 100;
     }
+    top += height;
   });
 
   const lastRow = rows - 1;
@@ -663,4 +676,17 @@ export function pile(images: CollageImage[], seed: string): PileLayout {
   const narrowRows = Math.ceil(count / NARROW.columns);
 
   return { wide, narrow, layers, narrowAspect: (NARROW.columns * NARROW.cellAspect) / narrowRows };
+}
+
+/**
+ * The arrangements of the pile, one of which each visit shows, as with a project's collage: the
+ * seed's, then the seed with a counter after it. They keep the first one's stacking order.
+ */
+export function pileVariants(images: CollageImage[], seed: string): PileLayout[] {
+  const first = pile(images, seed);
+  const others = Array.from({ length: LAYOUT_VARIANTS - 1 }, (_, attempt) => ({
+    ...pile(images, `${seed}~${attempt + 1}`),
+    layers: first.layers,
+  }));
+  return images.length === 0 ? [first] : [first, ...others];
 }
