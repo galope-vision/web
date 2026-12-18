@@ -32,12 +32,14 @@ const groups = groupProjects(projects, await getGroups());
 
 /**
  * The general collage: one cover per project, in the order the list shows them. Each cover is
- * a link to its project, named after it.
+ * a link to its project, named after it, in the shape and with the crop the editor chose for it
+ * in the CMS (`coverShape`, `coverFocus`).
  */
 const covers = projects.map(({ slug, data }) => ({
   image: data.cover,
   alt: '',
-  focus: 'center' as const,
+  focus: data.coverFocus,
+  shape: data.coverShape,
   href: localePath(locale, 'projects', slug),
   label: data.title,
 }));

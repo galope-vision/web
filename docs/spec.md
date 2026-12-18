@@ -231,6 +231,8 @@ Marcados con 🌐: se traducen (i18n de Sveltia). El resto es igual en los dos i
 | `description` 🌐 | texto | ≤ ~600 caracteres |
 | `credits` | lista de `{ role 🌐, name, url? }` | `url` es opcional. Si está, tiene que ser una URL válida |
 | `cover` | imagen | Obligatorio |
+| `coverShape` | select: `auto` (Al azar), `vertical`, `square`, `horizontal` | Default `auto`. Forma de la portada en `/proyectos` |
+| `coverFocus` | select: `center`, `top`, `bottom`, `left`, `right` | Default `center`. Recorte de la portada en `/proyectos` |
 | `featuredVideo` | `{ source, title 🌐, poster }` | Opcional. `source`: un link `https` o el código para insertar (`<iframe src="…">`), del que solo se usa el `src`. `poster`: imagen, no GIF; obligatoria si el link no es de YouTube ni de Vimeo |
 | `gallery` | lista de elementos con `type`: `foto` `{ image, part, focus, alt 🌐 }`, `loop` `{ video, poster, part, focus, alt 🌐 }` o `video` `{ url, title 🌐, poster, part }` | `part`: `fotos` \| `videos` \| `proceso` (por defecto `fotos` en una foto y `videos` en un video). `focus`: `center\|top\|bottom\|left\|right`. `alt` obligatorio. `url`: solo YouTube o Vimeo. `video`: un `.mp4` o `.webm` al lado de la entrada, de hasta 8 MB. `poster`: obligatorio en un loop, opcional en un video, nunca un GIF |
 | `collageSeed` | número | Opcional, por defecto 0. Cambiarlo «mezcla» el collage (§ 7) |

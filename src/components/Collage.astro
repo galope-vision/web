@@ -56,7 +56,10 @@ interface Props {
 
 const { items, seed, priority = false, covers = false, openTop = false } = Astro.props;
 
-const images: CollageImage[] = items.map(({ image }) => ({ aspect: image.width / image.height }));
+const images: CollageImage[] = items.map(({ image, shape }) => ({
+  aspect: image.width / image.height,
+  shape,
+}));
 /*
  * The covers of the projects list are a pile rather than a collage (src/lib/collage.ts): every
  * cover, filling their column, in shapes of their own, some overlapping a little and some with

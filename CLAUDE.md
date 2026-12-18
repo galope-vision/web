@@ -75,7 +75,8 @@ docs/                spec.md, adr/, cms-auth-setup.md, guia-carga.md (client gui
 
 `proyectos` (folder collection, `path: {{slug}}/index`, images stored next to the entry):
 title · group (relation to ajustes/proyectos.yml) · type (select) · categories (multi-select) · quote (optional) ·
-description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) ·
+description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) · coverShape (auto|vertical|square|horizontal, default auto: the
+cover's shape in the pile on /proyectos) · coverFocus (focus of the cover there, default center) ·
 featuredVideo (optional {source: link or pasted embed code, title (optional), poster (optional
 image, not a GIF; required for a link that is not YouTube/Vimeo)}, read by `src/lib/video.ts`) ·
 gallery (list of items with `type`: foto {image (may be an animated GIF, ≤ 10 MB), part, focus: center|top|bottom|left|right,
