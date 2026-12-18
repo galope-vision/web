@@ -136,6 +136,31 @@ collections:
         label: Portada
         widget: image
         i18n: duplicate
+      # Read by the pile of covers on /proyectos (src/lib/collage.ts, pileGrid). Keep the
+      # options in sync with COVER_SHAPES and FOCUS in src/lib/options.ts.
+      - name: coverShape
+        label: Formato de la portada
+        widget: select
+        default: auto
+        i18n: duplicate
+        hint: Qué forma toma la portada en la página de proyectos. «Al azar» deja que cambie en cada visita.
+        options:
+          - { label: Al azar, value: auto }
+          - { label: Vertical, value: vertical }
+          - { label: Cuadrada, value: square }
+          - { label: Horizontal, value: horizontal }
+      - name: coverFocus
+        label: Recorte de la portada
+        widget: select
+        default: center
+        i18n: duplicate
+        hint: Qué parte de la imagen se mantiene cuando la portada se recorta en la página de proyectos.
+        options:
+          - { label: Centro, value: center }
+          - { label: Arriba, value: top }
+          - { label: Abajo, value: bottom }
+          - { label: Izquierda, value: left }
+          - { label: Derecha, value: right }
       # Read by src/lib/video.ts: a link, or the embed code a platform gives. Only its `src` is
       # used. Keep the rules in sync with `featuredVideo` in src/content.config.ts.
       - name: featuredVideo

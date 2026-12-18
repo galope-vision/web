@@ -21,7 +21,7 @@
  * client-side layout work and no layout shift. An editor who dislikes an arrangement changes
  * "Mezclar collage" (`collageSeed`) in the CMS and sees the next one in the preview.
  */
-import type { Focus } from './options';
+import type { CoverShape, Focus } from './options';
 
 /** At most this many images; the rest live only in the Fotos and Proceso sections. */
 export const MAX_IMAGES = 8;
@@ -58,6 +58,8 @@ const ATTEMPTS = 200;
 export interface CollageImage {
   /** Width ÷ height. Decides whether the image may take a tall or a wide double cell. */
   aspect: number;
+  /** For a cover on the projects list: the shape the editor chose for it, if any. */
+  shape?: CoverShape;
 }
 
 /** One image as the component renders it. The algorithm itself only needs the shape. */
@@ -69,6 +71,8 @@ export interface CollageItem {
   href?: string;
   /** The link's accessible name; the image itself stays decorative. */
   label?: string;
+  /** For a cover on the projects list: the shape the editor chose for it (`coverShape`). */
+  shape?: CoverShape;
   /** Its position in the full-screen viewer (Viewer.astro), on a project page. */
   viewer?: number;
   /**
@@ -247,7 +251,14 @@ interface Footprint extends Cell, Size {
  * a reserved cell or touch one already taken. Double sizes go first, while there is room for
  * them.
  */
-function place(sizes: Size[], pattern: Pattern, rows: number, random: () => number): Footprint[] {
+function place(
+  sizes: Size[],
+  pattern: Pattern,
+  rows: number,
+  random: () => number,
+  /* Fill from the top left instead, which packs a grid full of doubles that chance misses. */
+  inOrder = false,
+): Footprint[] {
   const taken = new Set<string>();
   const key = (column: number, row: number): string => `${column},${row}`;
 
@@ -266,7 +277,7 @@ function place(sizes: Size[], pattern: Pattern, rows: number, random: () => numb
   let free = rows * pattern.columns - taken.size;
 
   const spotFor = (size: Size): Cell | undefined =>
-    shuffle(origins, random).find(({ column, row }) => {
+    (inOrder ? origins : shuffle(origins, random)).find(({ column, row }) => {
       if (column + size.columns > pattern.columns || row + size.rows > rows) return false;
       for (let dx = 0; dx < size.columns; dx += 1) {
         for (let dy = 0; dy < size.rows; dy += 1) {
@@ -300,6 +311,12 @@ function place(sizes: Size[], pattern: Pattern, rows: number, random: () => numb
   }
 
   return placed;
+}
+
+/** The range a margin is drawn from, on an inner side and on a side on the box's edge. */
+interface Margins {
+  inner?: [number, number];
+  outer?: [number, number];
 }
 
 /** Where each column or row starts and how wide it is, as shares of the box. */
@@ -341,12 +358,17 @@ function evenTracks(pattern: Pattern, rows: number): Tracks {
  * is a share of the cell on that side. With `random`, each inner side draws its own, from
  * `GUTTER` to `AIR`, and each side on the edge of the collage from flush to `GUTTER`, so the
  * photos never touch and the collage still reaches its edges. Without it, every side keeps
- * `GUTTER`.
+ * `GUTTER`. The pile of covers passes ranges of its own, which may be negative: past the cell.
  */
-function toPlacements(footprints: Footprint[], tracks: Tracks, random?: () => number): Placement[] {
-  const margin = (outer: boolean): number => {
+function toPlacements(
+  footprints: Footprint[],
+  tracks: Tracks,
+  random?: () => number,
+  { inner = [GUTTER, AIR], outer = [0, GUTTER] }: Margins = {},
+): Placement[] {
+  const margin = (onEdge: boolean): number => {
     if (!random) return GUTTER;
-    const [least, most] = outer ? [0, GUTTER] : [GUTTER, AIR];
+    const [least, most] = onEdge ? outer : inner;
     return least + random() * (most - least);
   };
   const lastColumn = tracks.columns.length;
@@ -579,6 +601,14 @@ export function collageVariants(
  */
 const PILE_AIR: [number, number] = [-0.08, 0.06];
 
+/**
+ * How far a cover's cell may stray from an even share of its row, and a row from an even share
+ * of the height, either way. Wider than a project's collage, so the covers come in visibly
+ * different shapes: some tall, some wide, some square.
+ */
+const PILE_COLUMN_SPREAD = 0.35;
+const PILE_ROW_SPREAD = 0.3;
+
 /** The most a cover falls short of the box on one of its outer sides, as a share of its cell. */
 const PILE_EDGE = 0.03;
 
@@ -604,12 +634,17 @@ function pileOf(count: number, columns: number, random: () => number): Placement
   for (const row of short) perRow[row] = (perRow[row] ?? columns) - 1;
 
   const cells: { x: number; y: number; width: number; height: number }[] = [];
-  const height = 100 / rows;
+  const heights = uneven(rows, PILE_ROW_SPREAD, random);
+  let top = 0;
   perRow.forEach((inRow, row) => {
-    const width = 100 / inRow;
-    for (let column = 0; column < inRow; column += 1) {
-      cells.push({ x: column * width, y: row * height, width, height });
+    const height = (heights[row] ?? 1 / rows) * 100;
+    const widths = uneven(inRow, PILE_COLUMN_SPREAD, random);
+    let left = 0;
+    for (const share of widths) {
+      cells.push({ x: left, y: top, width: share * 100, height });
+      left += share * 100;
     }
+    top += height;
   });
 
   const lastRow = rows - 1;
@@ -648,13 +683,122 @@ function pileOf(count: number, columns: number, random: () => number): Placement
   return placements.map((placement, cell) => ({ ...placement, index: owners[cell] ?? cell }));
 }
 
+/**
+ * From 48rem up the covers go on a grid of their own, with as many columns as keep its cells
+ * about square in the column (fewer for a short catalogue, more when many covers take two
+ * cells). A cover takes one cell,
+ * which comes out about square, two rows (upright) or two columns (wide). The editor picks
+ * that shape per project in the CMS (`coverShape`); the covers left on «Al azar» get whatever
+ * fills the grid, about a third of them a double size, upright more often than wide. Placed like
+ * a project's collage (`place()`), and then given the pile's loose edges. A set that does not
+ * fit falls back to the plain rows of `pileOf()`.
+ */
+const PILE_COLUMNS = 7;
+
+/** Width ÷ height of the column the covers fill, at 1366 × 768: about 950 × 664. */
+const PILE_BOX_ASPECT = 1.43;
+
+/** About this share of the covers left to chance take a double size. */
+const PILE_DOUBLE = 0.35;
+
+/** How likely a cover left to chance that grows is to grow upright rather than wide. */
+const PILE_UPRIGHT = 0.65;
+
+const TALL: Size = { columns: 1, rows: 2 };
+const BROAD: Size = { columns: 2, rows: 1 };
+
+/** How many columns a grid of about `cells` cells gets so that the cells come out square. */
+function pileColumns(cells: number): number {
+  return Math.max(2, Math.min(PILE_COLUMNS, Math.round(Math.sqrt(cells * PILE_BOX_ASPECT))));
+}
+
+const SHAPE_SIZE: Record<Exclude<CoverShape, 'auto'>, Size> = {
+  vertical: TALL,
+  square: SINGLE,
+  horizontal: BROAD,
+};
+
+function pileGrid(shapes: CoverShape[], random: () => number): Placement[] {
+  const count = shapes.length;
+  const chosen = shapes.map((shape) => (shape === 'auto' ? undefined : SHAPE_SIZE[shape]));
+  const fixedCells = chosen.reduce(
+    (total, size) => total + (size ? size.columns * size.rows : 0),
+    0,
+  );
+  const free = chosen.filter((size) => !size).length;
+  const columns = pileColumns(fixedCells + free * (1 + PILE_DOUBLE));
+  const pattern: Pattern = { columns, cellAspect: 1, reserve: () => [], spare: 0 };
+
+  /*
+   * Enough rows for every cover and about a third of the free ones grown, then as few as still
+   * let the free covers fill what is left: each of them can take one cell or two.
+   */
+  let rows = Math.max(2, Math.ceil((fixedCells + free * (1 + PILE_DOUBLE)) / columns));
+  while (
+    rows > 2 &&
+    rows * columns - fixedCells > free * 2 &&
+    (rows - 1) * columns >= fixedCells + free
+  )
+    rows -= 1;
+  while (rows * columns - fixedCells < free) rows += 1;
+
+  /*
+   * The shapes the editor chose may not fit the rows worked out above (two-row covers need
+   * rows in pairs), so up to two more rows are tried before giving up on the grid.
+   */
+  let best: { footprints: Footprint[]; cells: number; rows: number } | undefined;
+  for (let extra = 0; extra <= 2 && !best; extra += 1) {
+    const height = rows + extra;
+    const grow = Math.min(free, Math.max(0, height * columns - fixedCells - free));
+    for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+      const growing = new Set(
+        shuffle(
+          chosen.flatMap((size, index) => (size ? [] : [index])),
+          random,
+        ).slice(0, grow),
+      );
+      const sizes = chosen.map(
+        (size, index) =>
+          size ?? (growing.has(index) ? (random() < PILE_UPRIGHT ? TALL : BROAD) : SINGLE),
+      );
+      const footprints = place(sizes, pattern, height, random, attempt % 2 === 1);
+      if (footprints.length !== count) continue;
+      /* A cover the editor gave a shape must keep it; `place()` shrinks one it finds no room for. */
+      const kept = footprints.every(({ index, columns: wide, rows: tall }) => {
+        const wanted = chosen[index];
+        return !wanted || (wanted.columns === wide && wanted.rows === tall);
+      });
+      if (!kept) continue;
+      const cells = footprints.reduce(
+        (total, { columns: wide, rows: tall }) => total + wide * tall,
+        0,
+      );
+      if (!best || cells > best.cells) best = { footprints, cells, rows: height };
+      if (cells === height * columns) break;
+    }
+  }
+
+  if (!best) return pileOf(count, WIDE.columns, random);
+  const tracks = {
+    columns: uneven(columns, COLUMN_SPREAD, random),
+    rows: uneven(best.rows, ROW_SPREAD, random),
+  };
+  return toPlacements(best.footprints, tracks, random, {
+    inner: PILE_AIR,
+    outer: [0, PILE_EDGE],
+  });
+}
+
 /** The pile of covers for the projects list. Every image goes in: there is no maximum. */
 export function pile(images: CollageImage[], seed: string): PileLayout {
   const count = images.length;
   if (count === 0) return { wide: [], narrow: [], layers: [], narrowAspect: 1 };
 
   const random = generator(hash(seed));
-  const wide = pileOf(count, WIDE.columns, random);
+  const wide = pileGrid(
+    images.map((image) => image.shape ?? 'auto'),
+    random,
+  );
   const narrow = pileOf(count, NARROW.columns, random);
   const layers = shuffle(
     Array.from({ length: count }, (_, index) => index + 1),
@@ -663,4 +807,17 @@ export function pile(images: CollageImage[], seed: string): PileLayout {
   const narrowRows = Math.ceil(count / NARROW.columns);
 
   return { wide, narrow, layers, narrowAspect: (NARROW.columns * NARROW.cellAspect) / narrowRows };
+}
+
+/**
+ * The arrangements of the pile, one of which each visit shows, as with a project's collage: the
+ * seed's, then the seed with a counter after it. They keep the first one's stacking order.
+ */
+export function pileVariants(images: CollageImage[], seed: string): PileLayout[] {
+  const first = pile(images, seed);
+  const others = Array.from({ length: LAYOUT_VARIANTS - 1 }, (_, attempt) => ({
+    ...pile(images, `${seed}~${attempt + 1}`),
+    layers: first.layers,
+  }));
+  return images.length === 0 ? [first] : [first, ...others];
 }

@@ -24,7 +24,7 @@ import PauseButton from './PauseButton.astro';
 import { gif } from '../lib/gif';
 import {
   collageVariants,
-  pile,
+  pileVariants,
   type CollageImage,
   type CollageItem,
   type CollageLayout,
@@ -56,30 +56,33 @@ interface Props {
 
 const { items, seed, priority = false, covers = false, openTop = false } = Astro.props;
 
-const images: CollageImage[] = items.map(({ image }) => ({ aspect: image.width / image.height }));
+const images: CollageImage[] = items.map(({ image, shape }) => ({
+  aspect: image.width / image.height,
+  shape,
+}));
 /*
  * The covers of the projects list are a pile rather than a collage (src/lib/collage.ts): every
- * cover, filling their column, some overlapping a little and some with air between them. A pile has only the two layouts and a stacking
- * order; the third layout (a project page's "Menos info") never applies to it.
+ * cover, filling their column, in shapes of their own, some overlapping a little and some with
+ * air between them. A pile has only the two layouts and a stacking order; the third layout (a
+ * project page's "Menos info") never applies to it.
  */
-const stacked = covers ? pile(images, seed) : undefined;
+const piles = covers ? pileVariants(images, seed) : undefined;
+const stacked = piles?.[0];
 /*
  * A project's collage comes in several arrangements and each visit shows one at random (the
  * script at the end). The first is what the HTML carries, so it is what a visitor with no
- * JavaScript sees; the pile of covers has just the one.
+ * JavaScript sees. The pile of covers works the same way.
  */
-const variants: CollageLayout[] = stacked
-  ? [
-      {
-        wide: stacked.wide,
-        narrow: stacked.narrow,
-        full: stacked.wide,
-        wideAspect: 1,
-        narrowAspect: stacked.narrowAspect,
-        fullAspect: 1,
-        fallback: false,
-      },
-    ]
+const variants: CollageLayout[] = piles
+  ? piles.map((one) => ({
+      wide: one.wide,
+      narrow: one.narrow,
+      full: one.wide,
+      wideAspect: 1,
+      narrowAspect: one.narrowAspect,
+      fullAspect: 1,
+      fallback: false,
+    }))
   : collageVariants(images, seed, { openTop });
 const layout = variants[0] as CollageLayout;
 

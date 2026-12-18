@@ -13,7 +13,14 @@ import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-import { CATEGORIES, DESCRIPTION_MAX, FOCUS, GALLERY_PARTS, TYPES } from './lib/options';
+import {
+  CATEGORIES,
+  COVER_SHAPES,
+  DESCRIPTION_MAX,
+  FOCUS,
+  GALLERY_PARTS,
+  TYPES,
+} from './lib/options';
 import { videoSource } from './lib/video';
 
 const VIDEO_URL =
@@ -85,6 +92,8 @@ const proyectos = defineCollection({
       description: text.max(DESCRIPTION_MAX),
       credits: z.array(z.object({ role: text, name: text, url: z.url().optional() })).default([]),
       cover: image(),
+      coverShape: z.enum(COVER_SHAPES).default('auto'),
+      coverFocus: z.enum(FOCUS).default('center'),
       featuredVideo: z
         .object({
           source: videoPaste,

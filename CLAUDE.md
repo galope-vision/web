@@ -75,7 +75,8 @@ docs/                spec.md, adr/, cms-auth-setup.md, guia-carga.md (client gui
 
 `proyectos` (folder collection, `path: {{slug}}/index`, images stored next to the entry):
 title · group (relation to ajustes/proyectos.yml) · type (select) · categories (multi-select) · quote (optional) ·
-description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) ·
+description (≤ ~600 chars) · credits (list of {role, name, url (optional)}) · cover (image) · coverShape (auto|vertical|square|horizontal, default auto: the
+cover's shape in the pile on /proyectos) · coverFocus (focus of the cover there, default center) ·
 featuredVideo (optional {source: link or pasted embed code, title (optional), poster (optional
 image, not a GIF; required for a link that is not YouTube/Vimeo)}, read by `src/lib/video.ts`) ·
 gallery (list of items with `type`: foto {image (may be an animated GIF, ≤ 10 MB), part, focus: center|top|bottom|left|right,
@@ -109,7 +110,9 @@ On click it spins and navigates to a random project from the `inDice` pool (clie
 - Projects list: grouped by `group`, title + (type); the covers sit to the right of the list,
   never under it (below it on mobile), as a pile: every cover, filling the column from the nav
   to the logo, each side 8 % past its cell to 6 % short of it, so some overlap a little and
-  some leave air (`pile()` in `collage.ts`), dimmed by a black veil rather than by opacity; hover/focus on a row fades in that
+  some leave air, on a grid of up to five uneven columns where about a third of the covers
+  take two rows, so they come upright, square and wide; one of five arrangements at random per
+  visit (`pileVariants()` in `collage.ts`), dimmed by a black veil rather than by opacity; hover/focus on a row fades in that
   project's collage (200 ms) and the pile out.
 - Project detail: info panel on the left, pinned while scrolling from 48rem up; the main video
   (if any: a facade that loads the YouTube/Vimeo player on click, or a poster linking out),

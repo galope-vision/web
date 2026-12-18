@@ -19,9 +19,12 @@ export const TYPES = [
 export const CATEGORIES = TYPES;
 export const GALLERY_PARTS = ['fotos', 'videos', 'proceso'] as const;
 export const FOCUS = ['center', 'top', 'bottom', 'left', 'right'] as const;
+/** The shape a project's cover takes in the pile on /proyectos; `auto` leaves it to chance. */
+export const COVER_SHAPES = ['auto', 'vertical', 'square', 'horizontal'] as const;
 export const DESCRIPTION_MAX = 600;
 
 export type ProjectType = (typeof TYPES)[number];
 export type Category = (typeof CATEGORIES)[number];
 export type GalleryPart = (typeof GALLERY_PARTS)[number];
 export type Focus = (typeof FOCUS)[number];
+export type CoverShape = (typeof COVER_SHAPES)[number];
