@@ -109,8 +109,9 @@ On click it spins and navigates to a random project from the `inDice` pool (clie
 - Projects list: grouped by `group`, title + (type); the covers sit to the right of the list,
   never under it (below it on mobile), as a pile: every cover, filling the column from the nav
   to the logo, each side 8 % past its cell to 6 % short of it, so some overlap a little and
-  some leave air, in cells of uneven width and height so the covers come in different shapes,
-  one of five arrangements at random per visit (`pileVariants()` in `collage.ts`), dimmed by a black veil rather than by opacity; hover/focus on a row fades in that
+  some leave air, on a grid of up to five uneven columns where about a third of the covers
+  take two rows, so they come upright, square and wide; one of five arrangements at random per
+  visit (`pileVariants()` in `collage.ts`), dimmed by a black veil rather than by opacity; hover/focus on a row fades in that
   project's collage (200 ms) and the pile out.
 - Project detail: info panel on the left, pinned while scrolling from 48rem up; the main video
   (if any: a facade that loads the YouTube/Vimeo player on click, or a poster linking out),
