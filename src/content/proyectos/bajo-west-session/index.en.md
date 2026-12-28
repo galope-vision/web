@@ -11,6 +11,12 @@ coverShape: auto
 coverFocus: center
 featuredVideo:
   source: https://www.youtube.com/watch?v=Xi_JRiKONIo&list=RDXi_JRiKONIo&start_radio=1
+gallery:
+  - type: foto
+    image: Accipiter (37681913222).gif
+    part: fotos
+    focus: center
+    alt: '.'
 collageSeed: 0
 order: 3
 inDice: true
