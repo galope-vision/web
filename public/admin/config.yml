@@ -202,19 +202,20 @@ collections:
         required: false
         i18n: duplicate
         hint: >-
-          Fotos y videos en el orden en que se ven. Las fotos entran en el collage (las primeras
-          8); los videos, no.
+          Fotos, GIF, loops y videos en el orden en que se ven. Un archivo .gif se agrega con «Foto
+          o GIF». En el collage entran los primeros 8 (hasta 3 loops); los videos de YouTube o
+          Vimeo, no.
         types:
           - name: foto
-            label: Foto
-            summary: 'Foto · {{fields.alt}}'
+            label: Foto o GIF
+            summary: 'Foto o GIF · {{fields.alt}}'
             fields:
               # A GIF is published as an animated WebP (src/lib/gif.ts). 10 MB, as GIF_MAX in
               # src/lib/stills.ts.
               - name: image
                 label: Imagen o GIF
                 widget: image
-                hint: Puede ser un GIF animado, de hasta 10 MB.
+                hint: Una foto o un GIF animado (.gif), de hasta 10 MB.
                 media_libraries:
                   default:
                     config:
@@ -246,7 +247,7 @@ collections:
                 hint: Qué se ve en la imagen. Lo leen los lectores de pantalla.
           # A short silent MP4 or WebM next to the entry (src/lib/loops.ts). 8 MB, as LOOP_MAX.
           - name: loop
-            label: Loop (video corto, sin sonido)
+            label: Loop en MP4 o WebM (video corto, sin sonido)
             summary: 'Loop · {{fields.alt}}'
             fields:
               - name: video
@@ -254,8 +255,9 @@ collections:
                 widget: file
                 accept: video/mp4,video/webm,.mp4,.webm
                 hint: >-
-                  Un MP4 o WebM de pocos segundos, sin sonido, de hasta 8 MB. Se repite solo. Para
-                  algo más largo, usá un video de YouTube o Vimeo.
+                  Un MP4 o WebM de pocos segundos, sin sonido, de hasta 8 MB. Se repite solo. Si
+                  tenés un .gif, agregalo como «Foto o GIF». Para algo más largo, usá un video de
+                  YouTube o Vimeo.
                 media_libraries:
                   default:
                     config:
