@@ -12,6 +12,8 @@ credits:
   - role: Production
     name: Arena Collective
 cover: foto-7.jpg
+coverShape: auto
+coverFocus: center
 featuredVideo:
   source: https://www.youtube.com/watch?v=hfABkoRgNRg
 gallery:
@@ -26,11 +28,6 @@ gallery:
     focus: center
     alt: The glass sphere with a miniature wall inside
   - type: foto
-    image: foto-3.jpg
-    part: fotos
-    focus: center
-    alt: A broken brick wall with a light in the hole
-  - type: foto
     image: foto-4.jpg
     part: fotos
     focus: center
@@ -40,11 +37,6 @@ gallery:
     part: fotos
     focus: center
     alt: Rubble from the wall scattered in the dark
-  - type: foto
-    image: foto-6.jpg
-    part: fotos
-    focus: center
-    alt: A hand paints a red butterfly on a graffiti wall
   - type: foto
     image: foto-7.jpg
     part: fotos
@@ -97,6 +89,41 @@ gallery:
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=p840nrvFBjg
+  - type: foto
+    image: 111 2.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: 111 1.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: 111 4.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: 111 5.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: 111 6.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: 111 7.gif
+    part: fotos
+    focus: center
+    alt: ''
+  - type: foto
+    image: 111 8.gif
+    part: fotos
+    focus: center
+    alt: ''
 collageSeed: 0
 order: 1
 inDice: true
