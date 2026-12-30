@@ -9,6 +9,8 @@ credits:
   - role: Dirección audiovisual
     name: Galope
 cover: portada.jpg
+coverShape: auto
+coverFocus: center
 gallery:
   - type: foto
     image: foto-1.jpg
@@ -196,7 +198,7 @@ gallery:
     focus: center
     alt: Boceto en lápiz del montaje en el estadio
   - type: foto
-    image: proceso-5.jpg
+    image: ''
     part: proceso
     focus: center
     alt: El listado de temas

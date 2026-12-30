@@ -9,6 +9,8 @@ credits:
   - role: Audiovisual direction
     name: Galope
 cover: portada.jpg
+coverShape: auto
+coverFocus: center
 gallery:
   - type: foto
     image: foto-1.jpg
@@ -196,7 +198,7 @@ gallery:
     focus: center
     alt: Pencil sketch of the stadium set
   - type: foto
-    image: proceso-5.jpg
+    image: ''
     part: proceso
     focus: center
     alt: The track list
