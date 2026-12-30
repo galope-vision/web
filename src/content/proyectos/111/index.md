@@ -115,7 +115,7 @@ gallery:
     image: 111 6.gif
     part: fotos
     focus: center
-    alt: dos pajaros en una jaula
+    alt: dos pájaros en una jaula
   - type: foto
     image: 111 7.gif
     part: fotos

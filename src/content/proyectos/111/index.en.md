@@ -93,37 +93,37 @@ gallery:
     image: 111 2.gif
     part: fotos
     focus: center
-    alt: ''
+    alt: mujer sentada mientras sombras pasan sobre ella
   - type: foto
     image: 111 1.gif
     part: fotos
     focus: center
-    alt: ''
+    alt: mujer poniendo ropa en una lavadora
   - type: foto
     image: 111 4.gif
     part: fotos
     focus: center
-    alt: ''
+    alt: plano detalle de rostro de mujer
   - type: foto
     image: 111 5.gif
     part: fotos
     focus: center
-    alt: ''
+    alt: manos de señor mayor haciendo origami
   - type: foto
     image: 111 6.gif
     part: fotos
     focus: center
-    alt: ''
+    alt: dos pájaros en una jaula
   - type: foto
     image: 111 7.gif
     part: fotos
     focus: center
-    alt: ''
+    alt: una pareja caminando
   - type: foto
     image: 111 8.gif
     part: fotos
     focus: center
-    alt: ''
+    alt: manos entrelazadas y un eclipse en el cielo
 collageSeed: 0
 order: 1
 inDice: true
