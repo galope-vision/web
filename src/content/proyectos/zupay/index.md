@@ -13,7 +13,7 @@ featuredVideo:
   title: ZUPAY feat. trouve feraud (Video Oficial)
   poster: Captura de pantalla 2026-12-30 a la(s) 11.48.53 a. m..png
 collageSeed: 0
-order: null
+order: 1
 inDice: false
 visible: true
 date: ''

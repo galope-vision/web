@@ -12,7 +12,7 @@ featuredVideo:
   source: https://www.youtube.com/watch?v=25cKMVDBG9M&list=RD25cKMVDBG9M&start_radio=1
   poster: Captura de pantalla 2026-12-30 a la(s) 11.48.53 a. m..png
 collageSeed: 0
-order: null
+order: 1
 inDice: false
 visible: true
 date: ''
