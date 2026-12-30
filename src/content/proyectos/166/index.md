@@ -19,6 +19,8 @@ credits:
   - role: Producción
     name: Arena Collective
 cover: portada.jpg
+coverShape: auto
+coverFocus: center
 gallery:
   - type: foto
     image: foto-1.jpg
@@ -381,6 +383,61 @@ gallery:
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=ygjOZjLB08g
+  - type: foto
+    image: 166 9.gif
+    part: fotos
+    focus: center
+    alt: Un colectivo atravieza una pared con la inscripción de "Morón"
+  - type: foto
+    image: 166 10.gif
+    part: fotos
+    focus: center
+    alt: Cámara de seguridad dentro de un colectivo
+  - type: foto
+    image: 166 11.gif
+    part: fotos
+    focus: center
+    alt: Irrupción de amigos de Milo en una oficina
+  - type: foto
+    image: 166 8.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "La tola y el velero"
+  - type: foto
+    image: 166 7.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "No hago trap"
+  - type: foto
+    image: 166 6.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "No hago trap"
+  - type: foto
+    image: 166 5.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "Alioli"
+  - type: foto
+    image: 166 4.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "Alioli"
+  - type: foto
+    image: 166 3.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "DIGAN"
+  - type: foto
+    image: 166 2.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "HIPPIE"
+  - type: foto
+    image: 166 1.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "HIPPIE"
 collageSeed: 0
 order: 1
 inDice: true
