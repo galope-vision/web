@@ -37,11 +37,6 @@ gallery:
     focus: center
     alt: backstage
   - type: foto
-    image: ''
-    part: fotos
-    focus: center
-    alt: ''
-  - type: foto
     image: jpw litoral 120__2 de tamaño mediano.jpeg
     part: fotos
     focus: center
