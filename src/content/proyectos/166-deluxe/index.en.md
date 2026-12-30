@@ -14,6 +14,8 @@ credits:
   - role: Production
     name: Topo
 cover: portada.jpg
+coverShape: auto
+coverFocus: center
 gallery:
   - type: foto
     image: foto-1.jpg
@@ -81,6 +83,26 @@ gallery:
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=f51uMJI3dK0
+  - type: foto
+    image: deluxe 2.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "Buen día portación de rostro"
+  - type: foto
+    image: deluxe 1.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "Buen día portación de rostro"
+  - type: foto
+    image: deluxe 3.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "Buen día portación de rostro"
+  - type: foto
+    image: deluxe 4.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de videoclip "Buen día portación de rostro"
 collageSeed: 0
 order: 1
 inDice: true
