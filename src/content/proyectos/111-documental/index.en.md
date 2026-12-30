@@ -13,6 +13,8 @@ credits:
   - role: Editing
     name: Santi Perfetto
 cover: foto-3.jpg
+coverShape: auto
+coverFocus: center
 gallery:
   - type: video
     part: videos
@@ -92,7 +94,17 @@ gallery:
     part: fotos
     focus: center
     alt: Two boys sitting on a couch, one looking at his phone
-collageSeed: 0
+  - type: foto
+    image: documental 1.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de documental "111"
+  - type: foto
+    image: documental 2.gif
+    part: fotos
+    focus: center
+    alt: Fragmento de documental "111"
+collageSeed: 3
 order: 2
 inDice: true
 visible: true
