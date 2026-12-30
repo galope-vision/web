@@ -14,6 +14,8 @@ credits:
   - role: Producción
     name: Arena Collective
 cover: foto-7.jpg
+coverShape: auto
+coverFocus: center
 featuredVideo:
   source: https://www.youtube.com/watch?v=hfABkoRgNRg
 gallery:
@@ -28,11 +30,6 @@ gallery:
     focus: center
     alt: La esfera de vidrio con una pared en miniatura adentro
   - type: foto
-    image: foto-3.jpg
-    part: fotos
-    focus: center
-    alt: Una pared de ladrillos rota con una luz en el agujero
-  - type: foto
     image: foto-4.jpg
     part: fotos
     focus: center
@@ -42,11 +39,6 @@ gallery:
     part: fotos
     focus: center
     alt: Escombros de la pared desparramados en la oscuridad
-  - type: foto
-    image: foto-6.jpg
-    part: fotos
-    focus: center
-    alt: Una mano pinta una mariposa roja sobre una pared con grafitis
   - type: foto
     image: foto-7.jpg
     part: fotos
@@ -99,6 +91,41 @@ gallery:
   - type: video
     part: videos
     url: https://www.youtube.com/watch?v=p840nrvFBjg
+  - type: foto
+    image: 111 2.gif
+    part: fotos
+    focus: center
+    alt: mujer sentada mientras sombras pasan sobre ella
+  - type: foto
+    image: 111 1.gif
+    part: fotos
+    focus: center
+    alt: mujer poniendo ropa en una lavadora
+  - type: foto
+    image: 111 4.gif
+    part: fotos
+    focus: center
+    alt: plano detalle de rostro de mujer
+  - type: foto
+    image: 111 5.gif
+    part: fotos
+    focus: center
+    alt: manos de señor mayor haciendo origami
+  - type: foto
+    image: 111 6.gif
+    part: fotos
+    focus: center
+    alt: dos pájaros en una jaula
+  - type: foto
+    image: 111 7.gif
+    part: fotos
+    focus: center
+    alt: una pareja caminando
+  - type: foto
+    image: 111 8.gif
+    part: fotos
+    focus: center
+    alt: manos entrelazadas y un eclipse en el cielo
 collageSeed: 0
 order: 1
 inDice: true
