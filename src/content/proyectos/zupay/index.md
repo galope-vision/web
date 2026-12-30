@@ -5,7 +5,7 @@ type: videoclip
 categories:
   - videoclip
 description: «ZUPAY» videoclip para Broke Carrey, en el marco de su disco "Hijo Del País".
-cover: ''
+cover: Captura de pantalla 2026-12-30 a la(s) 11.50.24 a. m..png
 coverShape: auto
 coverFocus: center
 featuredVideo:
