@@ -13,6 +13,8 @@ credits:
   - role: Producción
     name: Arena Collective
 cover: foto-1.jpg
+coverShape: auto
+coverFocus: center
 gallery:
   - type: foto
     image: foto-1.jpg
@@ -173,7 +175,7 @@ gallery:
     part: videos
     url: https://www.youtube.com/watch?v=_-C_hd9PEwU
 collageSeed: 0
-order: 2
+order: 1
 inDice: true
 visible: true
 date: 2024-10-25
