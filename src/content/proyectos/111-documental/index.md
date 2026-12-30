@@ -104,7 +104,7 @@ gallery:
     part: fotos
     focus: center
     alt: Fragmento de documental "111"
-collageSeed: 0
+collageSeed: 3
 order: 2
 inDice: true
 visible: true
